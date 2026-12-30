@@ -163,10 +163,26 @@ class BackupManager(private val database: FaylumiDatabase? = null) {
             val sanitizedWarranties = payload.warranties.map { w ->
                 w.copy(receiptPath = if (FaylumiLogic.isSafeRelativeFilename(w.receiptPath)) w.receiptPath else null)
             }
+            val sanitizedMaintenance = payload.maintenanceTasks.map { m ->
+                m.copy(attachmentPath = if (FaylumiLogic.isSafeRelativeFilename(m.attachmentPath)) m.attachmentPath else null)
+            }
+            val sanitizedTravel = payload.travelPlans.map { t ->
+                t.copy(attachmentPath = if (FaylumiLogic.isSafeRelativeFilename(t.attachmentPath)) t.attachmentPath else null)
+            }
+            val sanitizedSafety = payload.safetyInfo.map { s ->
+                s.copy(attachmentPath = if (FaylumiLogic.isSafeRelativeFilename(s.attachmentPath)) s.attachmentPath else null)
+            }
+            val sanitizedNotes = payload.notes.map { n ->
+                n.copy(uriOrRef = if (FaylumiLogic.isSafeRelativeFilename(n.uriOrRef)) n.uriOrRef else null)
+            }
             val sanitizedPayload = payload.copy(
                 lifeCards = sanitizedCards,
+                notes = sanitizedNotes,
                 householdItems = sanitizedHousehold,
-                warranties = sanitizedWarranties
+                warranties = sanitizedWarranties,
+                maintenanceTasks = sanitizedMaintenance,
+                travelPlans = sanitizedTravel,
+                safetyInfo = sanitizedSafety
             )
             val everydayCount = sanitizedPayload.householdItems.size +
                 sanitizedPayload.warranties.size +

@@ -52,6 +52,7 @@ data class MaintenanceEntity(
     val lastCompletedAt: Long? = null,
     val completionCount: Int = 0,
     val notes: String = "",
+    val attachmentPath: String? = null,
     val createdAt: Long
 )
 
@@ -232,6 +233,7 @@ data class TravelPlanEntity(
     val itineraryNotes: String = "",
     val reservationNotes: String = "",
     val personalNotes: String = "",
+    val attachmentPath: String? = null,
     val createdAt: Long
 )
 
@@ -277,6 +279,7 @@ data class SafetyInfoEntity(
     /** INFO, INSTRUCTION, CHECKLIST */
     val infoType: String = "INFO",
     val isSensitive: Boolean = false,
+    val attachmentPath: String? = null,
     val updatedAt: Long
 )
 

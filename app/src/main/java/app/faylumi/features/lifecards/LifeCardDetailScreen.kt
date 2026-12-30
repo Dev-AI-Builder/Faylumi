@@ -176,6 +176,13 @@ fun LifeCardDetailScreen(
                         )
                     }
 
+                    if (!currentCard.imagePath.isNullOrBlank()) {
+                        app.faylumi.design.components.AttachmentPreviewBar(
+                            fileStorage = container.fileStorageManager,
+                            attachmentPath = currentCard.imagePath
+                        )
+                    }
+
                     if (checklist.isNotEmpty()) {
                         FaylumiCard {
                             Row(

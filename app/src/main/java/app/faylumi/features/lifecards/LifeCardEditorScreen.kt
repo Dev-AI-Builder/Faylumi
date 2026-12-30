@@ -77,6 +77,7 @@ fun LifeCardEditorScreen(
     var eventDate by remember { mutableStateOf("") }
     var selectedCategoryId by remember { mutableStateOf<String?>(null) }
     var coverColorHex by remember { mutableStateOf("#55B9A7") }
+    var imagePath by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     val sections = remember { mutableStateListOf<LifeCardSectionEntity>() }
@@ -93,6 +94,7 @@ fun LifeCardEditorScreen(
                 eventDate = c.eventDate.orEmpty()
                 selectedCategoryId = c.categoryId
                 coverColorHex = c.coverColorHex
+                imagePath = c.imagePath
                 existingCreatedAt = c.createdAt
                 existingFavorite = c.isFavorite
                 existingPinned = c.isPinned
@@ -130,6 +132,7 @@ fun LifeCardEditorScreen(
                                             description = description.trim(),
                                             categoryId = selectedCategoryId,
                                             coverColorHex = coverColorHex,
+                                            imagePath = imagePath,
                                             notes = notes.trim(),
                                             eventDate = eventDate.trim().ifEmpty { null },
                                             isFavorite = existingFavorite,
@@ -205,6 +208,13 @@ fun LifeCardEditorScreen(
 
                     Text("Cover color", style = MaterialTheme.typography.titleMedium)
                     ColorSwatchRow(selectedHex = coverColorHex, onSelect = { coverColorHex = it })
+
+                    app.faylumi.design.components.AttachmentPickerRow(
+                        fileStorage = container.fileStorageManager,
+                        attachmentPath = imagePath,
+                        onChanged = { imagePath = it },
+                        label = "Attach photo / PDF / document"
+                    )
 
                     // Checklist builder
                     FaylumiCard {
@@ -350,6 +360,7 @@ fun LifeCardEditorScreen(
                                                     description = description.trim(),
                                                     categoryId = selectedCategoryId,
                                                     coverColorHex = coverColorHex,
+                                                    imagePath = imagePath,
                                                     notes = notes.trim(),
                                                     eventDate = eventDate.trim().ifEmpty { null },
                                                     isFavorite = existingFavorite,

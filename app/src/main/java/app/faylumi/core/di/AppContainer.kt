@@ -32,6 +32,10 @@ class AppContainer(context: Context) {
         ReminderNotificationHelper.ensureChannel(appContext)
         appScope.launch {
             DatabaseSeeder.seedIfNeeded(database)
+            if (!preferencesRepository.isStarterPackSeeded()) {
+                DatabaseSeeder.seedPrebuiltStarterPack(database)
+                preferencesRepository.markStarterPackSeeded()
+            }
             val enabled = database.reminderDao().getEnabled()
             reminderScheduler.rescheduleAll(enabled)
         }

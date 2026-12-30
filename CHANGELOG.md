@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 — 2026-12-30
+- Added **offline photo/PDF/file attachments** (`FileProvider`, downsampled inline thumbnails, Open/Replace/Remove) across **Life Cards, Household Items, Warranties, Maintenance, Library Notes, Travel Plans, and Safety Docs**.
+- Upgraded Room DB to **`version = 2`** with safe additive `MIGRATION_1_2` (`attachmentPath` on `maintenance_tasks`, `travel_plans`, `safety_info`) — zero destructive migration.
+- Added **quick-tap Location chips** (*Kitchen*, *Bedroom*, *Living Room*, *Bathroom*, *Cupboard*, *Store Room*, *Office*, *Bag*) in Household Items.
+- Added **one-time pre-built starter pack** (4 Life Cards, 2 Routines, 3 Tasks, 1 Shopping List with 5 items, 3 Maintenance checks, 5 EN–HI vocabulary words, 3 Flashcards, 1 Quiz, and 1 Home Emergency Checklist — zero fake phone numbers or financial records), editable & deletable anytime.
+- Extended backup import sanitization to cover all new attachment fields and note `uriOrRef`.
+- Added **Signed Release APK + Debug APK** dual build, `apksigner` verification, and publishing to GitHub Releases.
+
 ## 1.2.0 — 2026-12-30
 - Added **22 custom Material vector icons** (`res/drawable/ic_*.xml`) with zero extra APK bloat.
 - Added colorful rounded **icon badges** and **big visual 2×2 / 3×2 action tiles** on Home, More, and Quick Capture so anyone—even with minimal reading experience—can recognize and tap tools immediately.

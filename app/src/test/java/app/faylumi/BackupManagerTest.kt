@@ -40,6 +40,18 @@ class BackupManagerTest {
             ),
             expenses = listOf(
                 ExpenseEntity(id = "e1", amountMinor = 5000L, description = "Groceries", date = "2026-12-30", createdAt = 1L)
+            ),
+            maintenanceTasks = listOf(
+                app.faylumi.data.database.entities.MaintenanceEntity(id = "m1", title = "Filter", attachmentPath = "../../bad.pdf", createdAt = 1L)
+            ),
+            travelPlans = listOf(
+                app.faylumi.data.database.entities.TravelPlanEntity(id = "t1", title = "Trip", attachmentPath = "/root/ticket.pdf", createdAt = 1L)
+            ),
+            safetyInfo = listOf(
+                app.faylumi.data.database.entities.SafetyInfoEntity(id = "s1", title = "Docs", body = "Checklist", attachmentPath = "dir\\id.png", updatedAt = 1L)
+            ),
+            notes = listOf(
+                app.faylumi.data.database.entities.NoteEntity(id = "n1", title = "Doc Note", uriOrRef = "../evil.pdf", createdAt = 1L, updatedAt = 1L)
             )
         )
         val raw = Json.encodeToString(payload)
@@ -47,10 +59,15 @@ class BackupManagerTest {
         assertTrue(result.isSuccess)
         val preview = result.getOrThrow()
         assertEquals(1, preview.lifeCardCount)
-        assertEquals(3, preview.everydayRecordCount)
+        assertEquals(1, preview.noteCount)
+        assertEquals(6, preview.everydayRecordCount)
         assertNull(preview.payload.lifeCards.first().imagePath)
         assertNull(preview.payload.householdItems.first().photoPath)
         assertNull(preview.payload.warranties.first().receiptPath)
+        assertNull(preview.payload.maintenanceTasks.first().attachmentPath)
+        assertNull(preview.payload.travelPlans.first().attachmentPath)
+        assertNull(preview.payload.safetyInfo.first().attachmentPath)
+        assertNull(preview.payload.notes.first().uriOrRef)
     }
 
     @Test

@@ -188,6 +188,13 @@ fun LibraryScreen(
                             if (note.tagsCsv.isNotBlank()) {
                                 Text("Tags: ${note.tagsCsv}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            if (!note.uriOrRef.isNullOrBlank()) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                app.faylumi.design.components.AttachmentPreviewBar(
+                                    fileStorage = container.fileStorageManager,
+                                    attachmentPath = note.uriOrRef
+                                )
+                            }
                         }
                     }
                 }
@@ -211,6 +218,7 @@ fun LibraryScreen(
     if (showNoteDialog) {
         NoteEditorDialog(
             initial = editingNote,
+            fileStorage = container.fileStorageManager,
             onSave = { saved ->
                 scope.launch { repo.saveNote(saved) }
                 showNoteDialog = false
@@ -235,6 +243,7 @@ fun LibraryScreen(
 @Composable
 private fun NoteEditorDialog(
     initial: NoteEntity?,
+    fileStorage: app.faylumi.core.files.FileStorageManager,
     onSave: (NoteEntity) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -242,6 +251,7 @@ private fun NoteEditorDialog(
     var body by remember { mutableStateOf(initial?.body.orEmpty()) }
     var type by remember { mutableStateOf(initial?.noteType ?: "NOTE") }
     var tags by remember { mutableStateOf(initial?.tagsCsv.orEmpty()) }
+    var attachmentPath by remember { mutableStateOf(initial?.uriOrRef) }
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
@@ -260,6 +270,12 @@ private fun NoteEditorDialog(
                 OutlinedTextField(value = title, onValueChange = { title = it; error = null }, label = { Text("Title *") }, singleLine = true)
                 OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Content") }, minLines = 3)
                 OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text("Tags (comma separated)") }, singleLine = true)
+                app.faylumi.design.components.AttachmentPickerRow(
+                    fileStorage = fileStorage,
+                    attachmentPath = attachmentPath,
+                    onChanged = { attachmentPath = it },
+                    label = "Attach document / photo"
+                )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
@@ -275,6 +291,7 @@ private fun NoteEditorDialog(
                             title = title.trim(),
                             body = body.trim(),
                             noteType = type,
+                            uriOrRef = attachmentPath,
                             tagsCsv = tags.trim(),
                             isFavorite = initial?.isFavorite ?: false,
                             isArchived = initial?.isArchived ?: false,

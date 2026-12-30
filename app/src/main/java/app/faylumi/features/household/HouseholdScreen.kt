@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
@@ -45,10 +47,13 @@ import app.faylumi.data.database.entities.MaintenanceEntity
 import app.faylumi.data.database.entities.ShoppingListEntity
 import app.faylumi.data.database.entities.ShoppingListItemEntity
 import app.faylumi.data.database.entities.WarrantyEntity
+import app.faylumi.design.components.AttachmentPickerRow
+import app.faylumi.design.components.AttachmentPreviewBar
 import app.faylumi.design.components.FaylumiCard
 import app.faylumi.design.components.FaylumiEmptyState
 import app.faylumi.design.components.FaylumiPageContainer
 import app.faylumi.design.components.FaylumiSubTopBar
+import app.faylumi.design.components.QuickLocationChips
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
@@ -60,6 +65,7 @@ fun HouseholdScreen(
     modifier: Modifier = Modifier
 ) {
     val repo = container.repository
+    val fileStorage = container.fileStorageManager
     val scope = rememberCoroutineScope()
     val items by repo.observeHouseholdItems().collectAsStateWithLifecycle(initialValue = emptyList())
     val warranties by repo.observeWarranties().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -73,7 +79,7 @@ fun HouseholdScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             FaylumiSubTopBar(title = stringResource(R.string.module_household), onBack = onBack)
             ScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Inventory") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Items & Location") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Warranties") })
                 Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Maintenance") })
                 Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Shopping") })
@@ -85,26 +91,30 @@ fun HouseholdScreen(
                 item { Spacer(modifier = Modifier.height(6.dp)) }
                 when (tab) {
                     0 -> if (items.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No inventory items", "Track household items, quantities, and locations.") }
+                        FaylumiPageContainer { FaylumiEmptyState("No household items", "Save item name, where it is kept, and a photo or bill.") }
                     } else items(items, key = { it.id }) { item ->
                         FaylumiPageContainer {
                             FaylumiCard {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text("${item.name} (×${item.quantity})", style = MaterialTheme.typography.titleMedium)
-                                        Text("${item.category} • ${item.location.ifBlank { "No location" }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("Location: ${item.location.ifBlank { "Not set" }} • ${item.category}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         if (item.notes.isNotBlank()) Text(item.notes, style = MaterialTheme.typography.bodySmall)
                                     }
                                     IconButton(onClick = { scope.launch { repo.deleteHouseholdItem(item.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
+                                if (!item.photoPath.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    AttachmentPreviewBar(fileStorage = fileStorage, attachmentPath = item.photoPath)
+                                }
                             }
                         }
                     }
 
                     1 -> if (warranties.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No warranties recorded", "Keep product purchase dates, stores, and expiry dates offline.") }
+                        FaylumiPageContainer { FaylumiEmptyState("No warranties recorded", "Attach receipt photos or warranty PDFs offline.") }
                     } else items(warranties, key = { it.id }) { w ->
                         FaylumiPageContainer {
                             FaylumiCard {
@@ -112,17 +122,22 @@ fun HouseholdScreen(
                                     Column(Modifier.weight(1f)) {
                                         Text(w.productName, style = MaterialTheme.typography.titleMedium)
                                         Text("Ends: ${w.warrantyEndDate} • ${w.store.ifBlank { "Store N/A" }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        if (w.notes.isNotBlank()) Text(w.notes, style = MaterialTheme.typography.bodySmall)
                                     }
                                     IconButton(onClick = { scope.launch { repo.deleteWarranty(w.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
+                                }
+                                if (!w.receiptPath.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    AttachmentPreviewBar(fileStorage = fileStorage, attachmentPath = w.receiptPath)
                                 }
                             }
                         }
                     }
 
                     2 -> if (maintenance.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No maintenance tasks", "Track recurring home upkeep and completion history.") }
+                        FaylumiPageContainer { FaylumiEmptyState("No maintenance tasks", "Track recurring home upkeep and attach service bills.") }
                     } else items(maintenance, key = { it.id }) { m ->
                         FaylumiPageContainer {
                             FaylumiCard {
@@ -130,6 +145,7 @@ fun HouseholdScreen(
                                     Column(Modifier.weight(1f)) {
                                         Text(m.title, style = MaterialTheme.typography.titleMedium)
                                         Text("${m.recurrenceRule} • Completed ${m.completionCount}×", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        if (m.notes.isNotBlank()) Text(m.notes, style = MaterialTheme.typography.bodySmall)
                                     }
                                     OutlinedButton(onClick = {
                                         scope.launch {
@@ -139,6 +155,10 @@ fun HouseholdScreen(
                                     IconButton(onClick = { scope.launch { repo.deleteMaintenance(m.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
+                                }
+                                if (!m.attachmentPath.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    AttachmentPreviewBar(fileStorage = fileStorage, attachmentPath = m.attachmentPath)
                                 }
                             }
                         }
@@ -205,20 +225,30 @@ fun HouseholdScreen(
     if (showAddDialog) {
         var f1 by remember { mutableStateOf("") }
         var f2 by remember { mutableStateOf("") }
-        var f3 by remember { mutableStateOf(if (tab == 1) LocalDate.now().plusYears(1).toString() else "") }
+        var f3 by remember { mutableStateOf(if (tab == 1) LocalDate.now().plusYears(1).toString() else "1") }
+        var attachmentPath by remember { mutableStateOf<String?>(null) }
+
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text(listOf("Add inventory item", "Add warranty", "Add maintenance task", "New shopping list")[tab]) },
+            title = { Text(listOf("Add item & location", "Add warranty & receipt", "Add maintenance task", "New shopping list")[tab]) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text("Name / Title *") }, singleLine = true)
-                    if (tab in 0..2) {
-                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(when (tab) { 0 -> "Location"; 1 -> "Store"; else -> "Recurrence (WEEKLY/MONTHLY)" }) }, singleLine = true)
-                    }
                     if (tab == 0) {
-                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Quantity (default 1)") }, singleLine = true)
+                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text("Where is it kept?") }, singleLine = true)
+                        QuickLocationChips(selectedLocation = f2, onSelect = { f2 = it })
+                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Quantity") }, singleLine = true)
+                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach item photo / bill")
                     } else if (tab == 1) {
+                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text("Store / seller") }, singleLine = true)
                         OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Warranty end date (yyyy-MM-dd)") }, singleLine = true)
+                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach receipt / warranty PDF")
+                    } else if (tab == 2) {
+                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text("Repeat (WEEKLY/MONTHLY/QUARTERLY)") }, singleLine = true)
+                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach service bill / manual")
                     }
                 }
             },
@@ -228,9 +258,9 @@ fun HouseholdScreen(
                         val now = System.currentTimeMillis()
                         scope.launch {
                             when (tab) {
-                                0 -> repo.saveHouseholdItem(HouseholdItemEntity(UUID.randomUUID().toString(), f1.trim(), "General", f3.toIntOrNull()?.coerceAtLeast(1) ?: 1, f2.trim(), null, "", null, now))
-                                1 -> repo.saveWarranty(WarrantyEntity(UUID.randomUUID().toString(), f1.trim(), LocalDate.now().toString(), f3.trim().ifEmpty { LocalDate.now().plusYears(1).toString() }, f2.trim(), null, "", now))
-                                2 -> repo.saveMaintenance(MaintenanceEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim().ifEmpty { "MONTHLY" }, null, null, 0, "", now))
+                                0 -> repo.saveHouseholdItem(HouseholdItemEntity(UUID.randomUUID().toString(), f1.trim(), "General", f3.toIntOrNull()?.coerceAtLeast(1) ?: 1, f2.trim(), null, "", attachmentPath, now))
+                                1 -> repo.saveWarranty(WarrantyEntity(UUID.randomUUID().toString(), f1.trim(), LocalDate.now().toString(), f3.trim().ifEmpty { LocalDate.now().plusYears(1).toString() }, f2.trim(), attachmentPath, "", now))
+                                2 -> repo.saveMaintenance(MaintenanceEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim().ifEmpty { "MONTHLY" }, null, null, 0, "", attachmentPath, now))
                                 3 -> repo.saveShoppingList(ShoppingListEntity(UUID.randomUUID().toString(), f1.trim(), false, now))
                             }
                         }

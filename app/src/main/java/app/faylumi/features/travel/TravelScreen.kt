@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
@@ -39,6 +41,8 @@ import app.faylumi.R
 import app.faylumi.core.di.AppContainer
 import app.faylumi.data.database.entities.TravelChecklistItemEntity
 import app.faylumi.data.database.entities.TravelPlanEntity
+import app.faylumi.design.components.AttachmentPickerRow
+import app.faylumi.design.components.AttachmentPreviewBar
 import app.faylumi.design.components.FaylumiCard
 import app.faylumi.design.components.FaylumiEmptyState
 import app.faylumi.design.components.FaylumiPageContainer
@@ -49,6 +53,7 @@ import java.util.UUID
 @Composable
 fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val repo = container.repository
+    val fileStorage = container.fileStorageManager
     val scope = rememberCoroutineScope()
     val plans by repo.observeTravelPlans().collectAsStateWithLifecycle(initialValue = emptyList())
     var showAdd by remember { mutableStateOf(false) }
@@ -65,7 +70,7 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                     }
                 }
                 if (plans.isEmpty()) {
-                    item { FaylumiPageContainer { FaylumiEmptyState("No trips yet", "Plan packing lists, documents, and itinerary notes offline.") } }
+                    item { FaylumiPageContainer { FaylumiEmptyState("No trips yet", "Plan packing lists, itineraries, and attach tickets offline.") } }
                 } else {
                     items(plans, key = { it.id }) { plan ->
                         val items by repo.observeTravelChecklist(plan.id).collectAsStateWithLifecycle(initialValue = emptyList())
@@ -84,6 +89,10 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                                 }
                                 if (plan.itineraryNotes.isNotBlank()) Text("Itinerary: ${plan.itineraryNotes}", style = MaterialTheme.typography.bodySmall)
                                 if (plan.reservationNotes.isNotBlank()) Text("Reservations: ${plan.reservationNotes}", style = MaterialTheme.typography.bodySmall)
+                                if (!plan.attachmentPath.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    AttachmentPreviewBar(fileStorage = fileStorage, attachmentPath = plan.attachmentPath)
+                                }
                                 items.forEach { ci ->
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Checkbox(checked = ci.isChecked, onCheckedChange = { c -> scope.launch { repo.toggleTravelItem(ci.id, c) } })
@@ -124,22 +133,24 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
         var dest by remember { mutableStateOf("") }
         var itinerary by remember { mutableStateOf("") }
         var reservations by remember { mutableStateOf("") }
+        var attachmentPath by remember { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { showAdd = false },
             title = { Text("New travel plan") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Trip title *") }, singleLine = true)
                     OutlinedTextField(value = dest, onValueChange = { dest = it }, label = { Text("Destination") }, singleLine = true)
                     OutlinedTextField(value = itinerary, onValueChange = { itinerary = it }, label = { Text("Itinerary notes") })
                     OutlinedTextField(value = reservations, onValueChange = { reservations = it }, label = { Text("Reservation notes") })
+                    AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach ticket / boarding pass")
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     if (title.isNotBlank()) {
                         scope.launch {
-                            repo.saveTravelPlan(TravelPlanEntity(UUID.randomUUID().toString(), title.trim(), dest.trim(), null, null, itinerary.trim(), reservations.trim(), "", System.currentTimeMillis()))
+                            repo.saveTravelPlan(TravelPlanEntity(UUID.randomUUID().toString(), title.trim(), dest.trim(), null, null, itinerary.trim(), reservations.trim(), "", attachmentPath, System.currentTimeMillis()))
                         }
                         showAdd = false
                     }

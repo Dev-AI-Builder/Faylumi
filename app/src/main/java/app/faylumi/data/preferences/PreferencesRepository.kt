@@ -3,6 +3,7 @@ package app.faylumi.data.preferences
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -12,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import app.faylumi.design.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 
@@ -71,6 +73,14 @@ class PreferencesRepository(private val context: Context) {
         val DRAFT_TYPE = stringPreferencesKey("draft_capture_type")
         val DRAFT_TITLE = stringPreferencesKey("draft_capture_title")
         val DRAFT_BODY = stringPreferencesKey("draft_capture_body")
+        val STARTER_PACK_SEEDED = booleanPreferencesKey("starter_pack_seeded_v1")
+    }
+
+    suspend fun isStarterPackSeeded(): Boolean =
+        context.faylumiDataStore.data.first()[Keys.STARTER_PACK_SEEDED] == true
+
+    suspend fun markStarterPackSeeded() {
+        context.faylumiDataStore.edit { it[Keys.STARTER_PACK_SEEDED] = true }
     }
 
     val userPreferences: Flow<UserPreferences> = context.faylumiDataStore.data

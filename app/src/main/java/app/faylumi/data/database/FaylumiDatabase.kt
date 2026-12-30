@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import app.faylumi.data.database.dao.CategoryDao
 import app.faylumi.data.database.dao.HouseholdDao
 import app.faylumi.data.database.dao.LearningDao
@@ -85,7 +87,7 @@ import app.faylumi.data.database.entities.WarrantyEntity
         TemplateEntity::class,
         TemplateBlockEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class FaylumiDatabase : RoomDatabase() {
@@ -106,11 +108,21 @@ abstract class FaylumiDatabase : RoomDatabase() {
     companion object {
         const val DB_NAME = "faylumi.db"
 
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE maintenance_tasks ADD COLUMN attachmentPath TEXT")
+                db.execSQL("ALTER TABLE travel_plans ADD COLUMN attachmentPath TEXT")
+                db.execSQL("ALTER TABLE safety_info ADD COLUMN attachmentPath TEXT")
+            }
+        }
+
         fun create(context: Context): FaylumiDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 FaylumiDatabase::class.java,
                 DB_NAME
-            ).build()
+            )
+                .addMigrations(MIGRATION_1_2)
+                .build()
     }
 }

@@ -30,8 +30,46 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: Prepare release signing keystore (secret or ephemeral CI key)
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KS_PATH="${RUNNER_TEMP}/faylumi-release.jks"
+          if [[ -n "${KEYSTORE_BASE64}" && -n "${KEYSTORE_PASSWORD}" && -n "${KEY_ALIAS}" && -n "${KEY_PASSWORD}" ]]; then
+            echo "${KEYSTORE_BASE64}" | base64 -d > "${KS_PATH}"
+            echo "FAYLUMI_KEYSTORE_PATH=${KS_PATH}" >> "$GITHUB_ENV"
+            echo "FAYLUMI_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "FAYLUMI_KEY_ALIAS=${KEY_ALIAS}" >> "$GITHUB_ENV"
+            echo "FAYLUMI_KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=permanent-secret-keystore" >> "$GITHUB_ENV"
+            echo "Using permanent release keystore from GitHub Secrets."
+          else
+            # Generate an ephemeral release keystore in runner temp ONLY (never committed to git).
+            PASS="$(openssl rand -hex 16)"
+            keytool -genkeypair -v \
+              -keystore "${KS_PATH}" \
+              -storetype JKS \
+              -alias faylumi \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${PASS}" -keypass "${PASS}" \
+              -dname "CN=Faylumi, OU=OpenSource, O=Faylumi, C=IN"
+            echo "FAYLUMI_KEYSTORE_PATH=${KS_PATH}" >> "$GITHUB_ENV"
+            echo "FAYLUMI_KEYSTORE_PASSWORD=${PASS}" >> "$GITHUB_ENV"
+            echo "FAYLUMI_KEY_ALIAS=faylumi" >> "$GITHUB_ENV"
+            echo "FAYLUMI_KEY_PASSWORD=${PASS}" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=ephemeral-ci-keystore" >> "$GITHUB_ENV"
+            echo "WARNING: Using ephemeral CI release keystore (configure GitHub Secrets for permanent upgrade signing)."
+          fi
+
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
+
+      - name: Build signed release APK
+        run: gradle --no-daemon assembleRelease
 
       - name: Run unit tests
         run: gradle --no-daemon testDebugUnitTest
@@ -39,12 +77,36 @@ jobs:
       - name: Run Android Lint
         run: gradle --no-daemon lintDebug
 
+      - name: Prepare named APK outputs
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME:-dev}"
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/faylumi-${TAG}-debug.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/faylumi-${TAG}-signed.apk"
+          ls -lh dist/
+          echo "Signing mode: ${SIGNING_MODE}"
+
+      - name: Verify release APK signature
+        shell: bash
+        run: |
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort | tail -n 1)"
+          "${APKSIGNER}" verify --print-certs dist/faylumi-*-signed.apk
+
       - name: Upload debug APK artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: faylumi-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: dist/faylumi-*-debug.apk
+          retention-days: 30
+
+      - name: Upload signed release APK artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: faylumi-signed-release-apk
+          path: dist/faylumi-*-signed.apk
           retention-days: 30
 
       - name: Upload lint report
@@ -62,4 +124,12 @@ jobs:
         with:
           name: Faylumi ${{ github.ref_name }}
           generate_release_notes: true
-          files: app/build/outputs/apk/debug/app-debug.apk
+          body: |
+            ### Downloads
+            - **Signed Release APK:** `faylumi-${{ github.ref_name }}-signed.apk` (recommended for everyday use; verified with `apksigner`)
+            - **Debug APK:** `faylumi-${{ github.ref_name }}-debug.apk` (for testing)
+
+            > **Signing note:** Signing mode used for this build: `${{ env.SIGNING_MODE }}`. For permanent Play Store / upgrade signing across future releases, add `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` to GitHub Actions Secrets. Never commit a keystore file to the repository.
+          files: |
+            dist/faylumi-${{ github.ref_name }}-signed.apk
+            dist/faylumi-${{ github.ref_name }}-debug.apk

@@ -6,6 +6,15 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val releaseKeystorePath: String? = System.getenv("FAYLUMI_KEYSTORE_PATH")
+val releaseKeystorePassword: String? = System.getenv("FAYLUMI_KEYSTORE_PASSWORD")
+val releaseKeyAlias: String? = System.getenv("FAYLUMI_KEY_ALIAS")
+val releaseKeyPassword: String? = System.getenv("FAYLUMI_KEY_PASSWORD")
+val hasReleaseSigning = !releaseKeystorePath.isNullOrBlank() &&
+    !releaseKeystorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
+
 android {
     namespace = "app.faylumi"
     compileSdk = 36
@@ -14,12 +23,26 @@ android {
         applicationId = "app.faylumi.mobile"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
         }
     }
 
@@ -30,6 +53,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

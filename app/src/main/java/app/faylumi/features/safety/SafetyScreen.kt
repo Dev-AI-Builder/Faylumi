@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
@@ -39,6 +41,8 @@ import app.faylumi.R
 import app.faylumi.core.di.AppContainer
 import app.faylumi.data.database.entities.SafetyContactEntity
 import app.faylumi.data.database.entities.SafetyInfoEntity
+import app.faylumi.design.components.AttachmentPickerRow
+import app.faylumi.design.components.AttachmentPreviewBar
 import app.faylumi.design.components.FaylumiCard
 import app.faylumi.design.components.FaylumiEmptyState
 import app.faylumi.design.components.FaylumiPageContainer
@@ -49,6 +53,7 @@ import java.util.UUID
 @Composable
 fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val repo = container.repository
+    val fileStorage = container.fileStorageManager
     val scope = rememberCoroutineScope()
     val contacts by repo.observeSafetyContacts().collectAsStateWithLifecycle(initialValue = emptyList())
     val info by repo.observeSafetyInfo().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -60,7 +65,7 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
             FaylumiSubTopBar(title = stringResource(R.string.module_safety), onBack = onBack)
             TabRow(selectedTabIndex = tab) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Contacts") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Instructions & Info") })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Instructions & Docs") })
             }
             LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
@@ -93,7 +98,7 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                     }
                 } else {
                     if (info.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No safety notes yet", "Save your own instructions, checklists, or key info offline.") }
+                        FaylumiPageContainer { FaylumiEmptyState("No safety notes yet", "Save your own instructions, checklists, or attach key documents.") }
                     } else items(info, key = { it.id }) { itemInfo ->
                         FaylumiPageContainer {
                             FaylumiCard {
@@ -105,6 +110,10 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                                     IconButton(onClick = { scope.launch { repo.deleteSafetyInfo(itemInfo.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
+                                }
+                                if (!itemInfo.attachmentPath.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    AttachmentPreviewBar(fileStorage = fileStorage, attachmentPath = itemInfo.attachmentPath)
                                 }
                             }
                         }
@@ -125,15 +134,18 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
         var f1 by remember { mutableStateOf("") }
         var f2 by remember { mutableStateOf("") }
         var f3 by remember { mutableStateOf("") }
+        var attachmentPath by remember { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { showAdd = false },
-            title = { Text(if (tab == 0) "Add contact" else "Add safety info") },
+            title = { Text(if (tab == 0) "Add contact" else "Add safety info / doc") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text(if (tab == 0) "Name *" else "Title *") }, singleLine = true)
                     OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(if (tab == 0) "Phone *" else "Instructions / details *") })
                     if (tab == 0) {
                         OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Relationship") }, singleLine = true)
+                    } else {
+                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach ID / insurance / PDF")
                     }
                 }
             },
@@ -142,7 +154,7 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                     if (f1.isNotBlank() && f2.isNotBlank()) {
                         scope.launch {
                             if (tab == 0) repo.saveSafetyContact(SafetyContactEntity(UUID.randomUUID().toString(), f1.trim(), f3.trim(), f2.trim(), "", true))
-                            else repo.saveSafetyInfo(SafetyInfoEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), "INFO", false, System.currentTimeMillis()))
+                            else repo.saveSafetyInfo(SafetyInfoEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), "INFO", false, attachmentPath, System.currentTimeMillis()))
                         }
                         showAdd = false
                     }
