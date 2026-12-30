@@ -2,4 +2,11 @@ Package {
     name: "faylumi_blood"
     version: "0.1.0"
     entry: "faylumi_blood.main"
+    ffi: Ffi {
+        symbols: [
+            "faylumi_blood_stats",
+            "faylumi_blood_search",
+            "faylumi_blood_check_path",
+        ]
+    }
 }

@@ -51,8 +51,8 @@ pub fn format_summary(raw: str) -> str {
     let warranties = count_occurrences(raw, "\"warrantyEndDate\":")
     let pct = progress_pct(checks_done, checks_total)
 
-    let out = "Faylumi Backup Summary (Blood CLI)\n"
-    out.push("---------------------------------\n")
+    let out = "Faylumi Backup Summary (Blood v0.0.27)\n"
+    out.push("--------------------------------------\n")
     out.push("Life Cards / Templates: $cards\n")
     out.push("Checklist items:        $checks_done / $checks_total ($pct%)\n")
     out.push("Notes:                  $notes\n")
@@ -62,10 +62,13 @@ pub fn format_summary(raw: str) -> str {
     out
 }
 
-/// Searches a Faylumi backup file line-by-line (case-insensitive ASCII).
-pub fn search_backup(path: str, query: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
-    let raw = std.sys.Fs.read_text(path)?
-    let needle = std.text.ascii_lower_str(query.trim())
+/// Searches raw backup text line-by-line (case-insensitive ASCII).
+pub fn search_text(raw: str, query: str) -> str {
+    let trimmed = query.trim()
+    if (trimmed.is_empty()) {
+        return "Enter a keyword to search.\n"
+    }
+    let needle = std.text.ascii_lower_str(trimmed)
     let out = ""
     let matches: u64 = 0
     let lines = raw.lines()
@@ -79,10 +82,45 @@ pub fn search_backup(path: str, query: str) -> str needs { std.sys.Fs } fails { 
         }
     }
     if (matches == 0) {
-        return "No matches for '$query'.\n"
+        return "No matches for '$trimmed'.\n"
     }
     out.push("--- $matches matching line(s) ---\n")
     out
+}
+
+/// Searches a Faylumi backup file line-by-line (case-insensitive ASCII).
+pub fn search_backup(path: str, query: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let raw = std.sys.Fs.read_text(path)?
+    search_text(raw, query)
+}
+
+/// Copies UTF-8 string bytes into a caller-supplied output slice; returns bytes written.
+fn copy_to_out(text: str, mut out: [u8]) -> u64 {
+    let bytes = std.bytes.of_str(text)
+    let n = std.num.min(bytes.len(), out.len())
+    for i in 0..n {
+        out[i] = bytes[i]
+    }
+    n
+}
+
+@export("faylumi_blood_stats")
+pub fn export_stats(input: [u8], mut out: [u8]) -> u64 {
+    let raw = std.text.from_utf8_slice(input) catch { Malformed { .. } => return copy_to_out("ERROR: Invalid UTF-8 input\n", mut out) }
+    copy_to_out(format_summary(raw), mut out)
+}
+
+@export("faylumi_blood_search")
+pub fn export_search(input: [u8], query: [u8], mut out: [u8]) -> u64 {
+    let raw = std.text.from_utf8_slice(input) catch { Malformed { .. } => return copy_to_out("ERROR: Invalid UTF-8 input\n", mut out) }
+    let q = std.text.from_utf8_slice(query) catch { Malformed { .. } => return copy_to_out("ERROR: Invalid UTF-8 query\n", mut out) }
+    copy_to_out(search_text(raw, q), mut out)
+}
+
+@export("faylumi_blood_check_path")
+pub fn export_check_path(name: [u8]) -> u8 {
+    let s = std.text.from_utf8_slice(name) catch { Malformed { .. } => return 0 }
+    if (is_safe_filename(s)) { 1 } else { 0 }
 }
 
 pub fn usage() -> str {
@@ -165,4 +203,15 @@ test "search_backup works with MemFs" {
         assert out.contains("L1:")
         assert out.contains("1 matching line(s)")
     }
+}
+
+test "exports work across slice buffers" {
+    let input = std.bytes.of_str("{\"app\": \"Faylumi\", \"coverColorHex\": \"#55B9A7\"}")
+    let out: Vec<u8> = Vec.filled(512, 0)
+    let written = export_stats(input, mut out)
+    assert written > 0
+    let text = std.text.from_utf8_slice(out.view_of()[0..written])?
+    assert text.contains("Life Cards / Templates: 1")
+    assert export_check_path(std.bytes.of_str("att_1.jpg")) == 1
+    assert export_check_path(std.bytes.of_str("../evil")) == 0
 }
