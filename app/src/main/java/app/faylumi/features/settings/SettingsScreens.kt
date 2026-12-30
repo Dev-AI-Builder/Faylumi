@@ -197,6 +197,7 @@ fun SettingsMainScreen(
 @Composable
 fun DataManagementScreen(
     container: AppContainer,
+    prefs: UserPreferences,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -205,36 +206,73 @@ fun DataManagementScreen(
     var preview by remember { mutableStateOf<BackupPreview?>(null) }
     var confirmErase by remember { mutableStateOf(false) }
 
+    val hasLinkedFile = prefs.linkedBackupUri.isNotBlank()
+
+    // Helper to write full backup to a given URI and remember timestamp
+    fun writeBackupToUri(uri: android.net.Uri, persistAndRemember: Boolean) {
+        scope.launch {
+            if (persistAndRemember) {
+                container.fileStorageManager.takePersistableReadWritePermission(uri)
+                val name = container.fileStorageManager.getDisplayName(uri)
+                container.preferencesRepository.setLinkedBackup(uri.toString(), name)
+            }
+            val jsonText = container.backupManager.exportJson()
+            val res = container.fileStorageManager.writeTextToUri(uri, jsonText)
+            if (res.isSuccess) {
+                val now = System.currentTimeMillis()
+                container.preferencesRepository.setLastBackupTime(now)
+                val name = container.fileStorageManager.getDisplayName(uri)
+                status = "Updated \"$name\" in place (no duplicate file created)."
+            } else {
+                status = "Backup failed: ${res.exceptionOrNull()?.message}"
+            }
+        }
+    }
+
+    // Helper to read, validate, and show preview before restoring
+    fun readAndPreviewBackup(uri: android.net.Uri, persistAndRemember: Boolean) {
+        scope.launch {
+            if (persistAndRemember) {
+                container.fileStorageManager.takePersistableReadWritePermission(uri)
+                val name = container.fileStorageManager.getDisplayName(uri)
+                container.preferencesRepository.setLinkedBackup(uri.toString(), name)
+            }
+            val read = container.fileStorageManager.readTextFromUri(uri)
+            if (read.isFailure) {
+                status = "Could not read backup file: ${read.exceptionOrNull()?.message}"
+            } else {
+                val parsed = container.backupManager.validateAndPreview(read.getOrThrow())
+                if (parsed.isFailure) {
+                    status = "Invalid backup: ${parsed.exceptionOrNull()?.message}"
+                } else {
+                    preview = parsed.getOrThrow()
+                }
+            }
+        }
+    }
+
+    val createDriveFileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) writeBackupToUri(uri, persistAndRemember = true)
+    }
+
+    val linkDriveFileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) readAndPreviewBackup(uri, persistAndRemember = true)
+    }
+
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val jsonText = container.backupManager.exportJson()
-                val res = container.fileStorageManager.writeTextToUri(uri, jsonText)
-                status = if (res.isSuccess) "Backup exported successfully." else "Export failed: ${res.exceptionOrNull()?.message}"
-            }
-        }
+        if (uri != null) writeBackupToUri(uri, persistAndRemember = false)
     }
 
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val read = container.fileStorageManager.readTextFromUri(uri)
-                if (read.isFailure) {
-                    status = "Import error: ${read.exceptionOrNull()?.message}"
-                } else {
-                    val parsed = container.backupManager.validateAndPreview(read.getOrThrow())
-                    if (parsed.isFailure) {
-                        status = "Invalid backup: ${parsed.exceptionOrNull()?.message}"
-                    } else {
-                        preview = parsed.getOrThrow()
-                    }
-                }
-            }
-        }
+        if (uri != null) readAndPreviewBackup(uri, persistAndRemember = false)
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -253,16 +291,85 @@ fun DataManagementScreen(
                         }
                     }
 
+                    // Single-file Google Drive / Portable Backup card (zero clutter, zero INTERNET permission!)
                     FaylumiCard {
-                        Text("Offline JSON Backup", style = MaterialTheme.typography.titleMedium)
+                        Text("Google Drive Backup & Restore (Single File)", style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            "Exports your categories, Life Cards, checklists, notes, tasks, reminders, and routines as validated JSON using Android's file picker.",
+                            "Pick Google Drive once in Android's file picker to store one single file (faylumi-backup.json). Faylumi remembers that exact file and overwrites it in place so your Drive never gets cluttered with duplicates. On another phone, link the same file to restore everything.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        if (hasLinkedFile) {
+                            val lastLabel = if (prefs.lastBackupEpochMs > 0L) {
+                                java.text.DateFormat.getDateTimeInstance(
+                                    java.text.DateFormat.MEDIUM,
+                                    java.text.DateFormat.SHORT
+                                ).format(java.util.Date(prefs.lastBackupEpochMs))
+                            } else "Not updated yet"
+                            Text(
+                                "Linked file: ${prefs.linkedBackupName.ifBlank { "faylumi-backup.json" }}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                "Last updated: $lastLabel",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Button(
+                                onClick = {
+                                    writeBackupToUri(android.net.Uri.parse(prefs.linkedBackupUri), persistAndRemember = false)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Update backup in Drive now") }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    readAndPreviewBackup(android.net.Uri.parse(prefs.linkedBackupUri), persistAndRemember = false)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Restore from linked Drive file") }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            TextButton(
+                                onClick = {
+                                    scope.launch {
+                                        container.preferencesRepository.clearLinkedBackup()
+                                        status = "Unlinked backup file (the file in Drive was NOT deleted)."
+                                    }
+                                }
+                            ) { Text("Unlink file") }
+                        } else {
+                            Button(
+                                onClick = { createDriveFileLauncher.launch("faylumi-backup.json") },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Create single backup file in Drive") }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = { linkDriveFileLauncher.launch(arrayOf("application/json", "text/plain")) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Link existing Drive backup file") }
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "Offline-first privacy: Faylumi uses Android's built-in file picker instead of requesting INTERNET permission or Google account credentials.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    FaylumiCard {
+                        Text("One-off JSON Export / Import", style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            "Exports all categories, Life Cards, notes, tasks, reminders, routines, household records, finances, learning, travel, safety, and custom templates.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        Button(
+                        OutlinedButton(
                             onClick = { exportLauncher.launch("faylumi-backup.json") },
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(stringResource(R.string.action_export)) }
@@ -295,7 +402,7 @@ fun DataManagementScreen(
     preview?.let { p ->
         AlertDialog(
             onDismissRequest = { preview = null },
-            title = { Text("Import preview") },
+            title = { Text("Restore preview") },
             text = {
                 Text(
                     "Schema v${p.schemaVersion}\n" +
@@ -303,8 +410,9 @@ fun DataManagementScreen(
                         "Notes: ${p.noteCount}\n" +
                         "Tasks: ${p.taskCount}\n" +
                         "Reminders: ${p.reminderCount}\n" +
-                        "Routines: ${p.routineCount}\n\n" +
-                        "Import merges records by ID inside a safe database transaction."
+                        "Routines: ${p.routineCount}\n" +
+                        "Other modules (Household/Records/Learn/Travel/Safety/Templates): ${p.everydayRecordCount}\n\n" +
+                        "Restore merges records safely by ID inside a database transaction."
                 )
             },
             confirmButton = {
@@ -313,9 +421,9 @@ fun DataManagementScreen(
                     preview = null
                     scope.launch {
                         val res = container.backupManager.importPayload(payload)
-                        status = if (res.isSuccess) "Imported ${res.getOrThrow()} records safely." else "Import failed: ${res.exceptionOrNull()?.message}"
+                        status = if (res.isSuccess) "Restored ${res.getOrThrow()} records safely." else "Restore failed: ${res.exceptionOrNull()?.message}"
                     }
-                }) { Text("Confirm import") }
+                }) { Text("Confirm restore") }
             },
             dismissButton = { TextButton(onClick = { preview = null }) { Text(stringResource(R.string.action_cancel)) } }
         )
@@ -324,7 +432,7 @@ fun DataManagementScreen(
     if (confirmErase) {
         ConfirmDeleteDialog(
             title = stringResource(R.string.action_clear_all),
-            message = "This cannot be undone unless you exported a JSON backup first.",
+            message = "This cannot be undone unless you have a backup file saved.",
             onConfirm = {
                 confirmErase = false
                 scope.launch {

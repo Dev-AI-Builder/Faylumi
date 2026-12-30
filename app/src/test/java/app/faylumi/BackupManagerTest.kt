@@ -1,6 +1,9 @@
 package app.faylumi
 
+import app.faylumi.data.database.entities.ExpenseEntity
+import app.faylumi.data.database.entities.HouseholdItemEntity
 import app.faylumi.data.database.entities.LifeCardEntity
+import app.faylumi.data.database.entities.WarrantyEntity
 import app.faylumi.domain.usecase.BackupManager
 import app.faylumi.domain.usecase.FaylumiBackupPayload
 import app.faylumi.domain.usecase.SharedCardPayload
@@ -15,7 +18,7 @@ class BackupManagerTest {
     private val manager = BackupManager()
 
     @Test
-    fun validateAndPreview_stripsUnsafeImagePathsAndAcceptsValidBackup() {
+    fun validateAndPreview_stripsUnsafePathsAndCountsAllModules() {
         val payload = FaylumiBackupPayload(
             schemaVersion = 1,
             app = "Faylumi",
@@ -28,6 +31,15 @@ class BackupManagerTest {
                     createdAt = 1L,
                     updatedAt = 2L
                 )
+            ),
+            householdItems = listOf(
+                HouseholdItemEntity(id = "h1", name = "Kettle", photoPath = "../secret.jpg", createdAt = 1L)
+            ),
+            warranties = listOf(
+                WarrantyEntity(id = "w1", productName = "Phone", warrantyEndDate = "2028-01-01", receiptPath = "/etc/passwd", createdAt = 1L)
+            ),
+            expenses = listOf(
+                ExpenseEntity(id = "e1", amountMinor = 5000L, description = "Groceries", date = "2026-12-30", createdAt = 1L)
             )
         )
         val raw = Json.encodeToString(payload)
@@ -35,7 +47,10 @@ class BackupManagerTest {
         assertTrue(result.isSuccess)
         val preview = result.getOrThrow()
         assertEquals(1, preview.lifeCardCount)
+        assertEquals(3, preview.everydayRecordCount)
         assertNull(preview.payload.lifeCards.first().imagePath)
+        assertNull(preview.payload.householdItems.first().photoPath)
+        assertNull(preview.payload.warranties.first().receiptPath)
     }
 
     @Test
@@ -43,6 +58,14 @@ class BackupManagerTest {
         assertTrue(manager.validateAndPreview("{not json").isFailure)
         assertTrue(manager.validateAndPreview("""{"schemaVersion":1,"app":"Other","exportedAtEpochMs":1}""").isFailure)
         assertTrue(manager.validateAndPreview("""{"schemaVersion":99,"app":"Faylumi","exportedAtEpochMs":1}""").isFailure)
+    }
+
+    @Test
+    fun validateAndPreview_supportsLegacyV1WithoutEverydayFields() {
+        val legacyJson = """{"schemaVersion":1,"app":"Faylumi","exportedAtEpochMs":1000}"""
+        val res = manager.validateAndPreview(legacyJson)
+        assertTrue(res.isSuccess)
+        assertEquals(0, res.getOrThrow().everydayRecordCount)
     }
 
     @Test

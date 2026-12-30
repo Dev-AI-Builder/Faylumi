@@ -8,7 +8,7 @@
 
 Faylumi is an open-source, offline-first, privacy-first Android application built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, and **WorkManager**. It helps people of all generations remember, organize, learn, manage, and accomplish everyday activities from one calm, accessible app—with **zero `INTERNET` permission**.
 
-## Implemented Features (`v1.0.0`)
+## Implemented Features (`v1.1.0`)
 
 - **Adaptive Home Dashboard:** Live greeting & date, offline badge, Quick Capture card & FAB, pinned Life Cards, today's tasks, upcoming reminders, routine shortcuts, everyday tool shortcuts, customizable sections, density, and completed-task visibility.
 - **Life Cards:** Active/Archived tabs, keyword search, category filter chips, 9 editable starter templates, dynamic editor (title, description, date, cover color, category, checklist builder, sections builder, notes), detail view with checklist progress bar, pin/favorite/duplicate/archive/share preview, and delete confirmation.
@@ -16,7 +16,7 @@ Faylumi is an open-source, offline-first, privacy-first Android application buil
 - **Personal Knowledge Library:** *"What was that?"* local keyword search across notes & Life Cards, type filters, favorites, and note CRUD.
 - **Organize:** Tasks (priority & due dates), Reminders (WorkManager + notification channels + boot/time/timezone/update receiver + API 33+ permission rationale + repeat rules), Routines (step runner & reset), and an offline Monthly Calendar overview.
 - **Personalization & Accessibility:** Light / Dark / System theme (WCAG AA contrast-verified), Simple / Standard / Custom interface modes, English & Hindi built-in offline (`values/` + `values-hi/`), in-app text size boost (`90%–140%`), and 48 dp minimum touch targets.
-- **Backup & Data:** Android SAF JSON export, schema-validated & path-sanitized JSON import with preview confirmation, transactional merge, and explicit "Delete all local data" reset.
+- **Google Drive Backup & Restore (Single File, No Clutter):** Pick one `faylumi-backup.json` file in Google Drive via Android's built-in file picker (persistable SAF URI, zero `INTERNET` permission). Faylumi overwrites that exact same file in place on updates and restores all 32 tables with a validation preview. Also supports one-off export/import and explicit "Delete all local data" reset.
 - **Everyday Toolkit Modules:**
   - **Household:** Inventory, warranties, recurring maintenance, and multi-list shopping lists.
   - **Personal Records:** Local expenses, income, monthly budgets (remaining math in minor integer units), and savings goals.

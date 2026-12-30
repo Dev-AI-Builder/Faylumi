@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -43,7 +44,10 @@ data class UserPreferences(
     val languageTag: String = "system",
     val dashboardDensity: DashboardDensity = DashboardDensity.COMFORTABLE,
     val visibleSections: Set<String> = DashboardSection.entries.map { it.key }.toSet(),
-    val showCompletedTasks: Boolean = false
+    val showCompletedTasks: Boolean = false,
+    val linkedBackupUri: String = "",
+    val linkedBackupName: String = "",
+    val lastBackupEpochMs: Long = 0L
 )
 
 data class CaptureDraft(
@@ -61,6 +65,9 @@ class PreferencesRepository(private val context: Context) {
         val DASHBOARD_DENSITY = stringPreferencesKey("dashboard_density")
         val VISIBLE_SECTIONS = stringSetPreferencesKey("visible_sections")
         val SHOW_COMPLETED_TASKS = stringPreferencesKey("show_completed_tasks")
+        val LINKED_BACKUP_URI = stringPreferencesKey("linked_backup_uri")
+        val LINKED_BACKUP_NAME = stringPreferencesKey("linked_backup_name")
+        val LAST_BACKUP_EPOCH_MS = longPreferencesKey("last_backup_epoch_ms")
         val DRAFT_TYPE = stringPreferencesKey("draft_capture_type")
         val DRAFT_TITLE = stringPreferencesKey("draft_capture_title")
         val DRAFT_BODY = stringPreferencesKey("draft_capture_body")
@@ -85,7 +92,10 @@ class PreferencesRepository(private val context: Context) {
                 }.getOrDefault(DashboardDensity.COMFORTABLE),
                 visibleSections = prefs[Keys.VISIBLE_SECTIONS]
                     ?: DashboardSection.entries.map { it.key }.toSet(),
-                showCompletedTasks = prefs[Keys.SHOW_COMPLETED_TASKS] == "true"
+                showCompletedTasks = prefs[Keys.SHOW_COMPLETED_TASKS] == "true",
+                linkedBackupUri = prefs[Keys.LINKED_BACKUP_URI] ?: "",
+                linkedBackupName = prefs[Keys.LINKED_BACKUP_NAME] ?: "",
+                lastBackupEpochMs = prefs[Keys.LAST_BACKUP_EPOCH_MS] ?: 0L
             )
         }
 
@@ -133,6 +143,25 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setShowCompletedTasks(show: Boolean) {
         context.faylumiDataStore.edit { it[Keys.SHOW_COMPLETED_TASKS] = show.toString() }
+    }
+
+    suspend fun setLinkedBackup(uri: String, displayName: String) {
+        context.faylumiDataStore.edit { prefs ->
+            prefs[Keys.LINKED_BACKUP_URI] = uri
+            prefs[Keys.LINKED_BACKUP_NAME] = displayName
+        }
+    }
+
+    suspend fun setLastBackupTime(epochMs: Long) {
+        context.faylumiDataStore.edit { it[Keys.LAST_BACKUP_EPOCH_MS] = epochMs }
+    }
+
+    suspend fun clearLinkedBackup() {
+        context.faylumiDataStore.edit { prefs ->
+            prefs.remove(Keys.LINKED_BACKUP_URI)
+            prefs.remove(Keys.LINKED_BACKUP_NAME)
+            prefs.remove(Keys.LAST_BACKUP_EPOCH_MS)
+        }
     }
 
     suspend fun saveCaptureDraft(draft: CaptureDraft) {

@@ -1,7 +1,9 @@
 package app.faylumi.core.files
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import app.faylumi.domain.usecase.FaylumiLogic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -10,7 +12,8 @@ import java.util.UUID
 
 /**
  * Manages app-private attachments and SAF text export/import safely.
- * Always validates filenames to prevent path traversal.
+ * Supports persistable single-file URIs (e.g., Google Drive via Android's document picker)
+ * so backups update ONE file in place with zero clutter and zero INTERNET permission.
  */
 class FileStorageManager(private val context: Context) {
     private val attachmentsDir: File
@@ -30,6 +33,29 @@ class FileStorageManager(private val context: Context) {
         }
     }
 
+    fun takePersistableReadWritePermission(uri: Uri) {
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
+            .onFailure {
+                // Some providers grant read-only; keep at least read access if available.
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+            }
+    }
+
+    fun getDisplayName(uri: Uri, fallback: String = "faylumi-backup.json"): String {
+        return runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        if (idx >= 0) cursor.getString(idx) else null
+                    } else null
+                }
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: fallback
+    }
+
     suspend fun copyUriToPrivateStorage(uri: Uri, extension: String = "bin"): Result<String> =
         withContext(Dispatchers.IO) {
             try {
@@ -47,12 +73,21 @@ class FileStorageManager(private val context: Context) {
             }
         }
 
+    /**
+     * Truncates and overwrites the target document in place ("wt" mode, fallback "w").
+     */
     suspend fun writeTextToUri(uri: Uri, content: String): Result<Unit> =
         withContext(Dispatchers.IO) {
             try {
-                context.contentResolver.openOutputStream(uri)?.use { output ->
-                    output.write(content.toByteArray(Charsets.UTF_8))
-                } ?: return@withContext Result.failure(IllegalStateException("Cannot write to selected location."))
+                val bytes = content.toByteArray(Charsets.UTF_8)
+                val stream = runCatching {
+                    context.contentResolver.openOutputStream(uri, "wt")
+                }.getOrNull() ?: context.contentResolver.openOutputStream(uri, "w")
+                    ?: return@withContext Result.failure(IllegalStateException("Cannot write to selected location. The file may be read-only or moved."))
+                stream.use { output ->
+                    output.write(bytes)
+                    output.flush()
+                }
                 Result.success(Unit)
             } catch (e: Exception) {
                 Result.failure(e)

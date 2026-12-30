@@ -153,7 +153,7 @@ fun FaylumiApp(
             composable("module/safety") { SafetyScreen(container = container, onBack = { navController.popBackStack() }) }
             composable("module/templates") { TemplatesScreen(container = container, onOpenCard = openCardDetail, onBack = { navController.popBackStack() }) }
             composable("settings/main") { SettingsMainScreen(container = container, prefs = prefs, onBack = { navController.popBackStack() }) }
-            composable("settings/data") { DataManagementScreen(container = container, onBack = { navController.popBackStack() }) }
+            composable("settings/data") { DataManagementScreen(container = container, prefs = prefs, onBack = { navController.popBackStack() }) }
             composable("settings/privacy") { PrivacyScreen(onBack = { navController.popBackStack() }) }
             composable("settings/about") { AboutScreen(versionName = versionName, onBack = { navController.popBackStack() }) }
         }
