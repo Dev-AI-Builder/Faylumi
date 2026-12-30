@@ -21,8 +21,8 @@
 
 ### Download Android APK
 Grab the latest release from [GitHub Releases](https://github.com/Dev-AI-Builder/Faylumi/releases/latest) (Android 8.0+ / API 26–36):
-- **Signed Release APK** (`faylumi-v1.3.0-signed.apk`) — recommended for everyday use.
-- **Debug APK** (`faylumi-v1.3.0-debug.apk`) — for testing.
+- **Signed Release APK** (`faylumi-v1.4.0-signed.apk`) — recommended for everyday use (R8-optimized, signed with permanent keystore).
+- **Debug APK** (`faylumi-v1.4.0-debug.apk`) — for testing.
 
 ### Build from Source
 Prerequisites: JDK 17+, Gradle 8.11.1, and Android SDK (`compileSdk 36`).
