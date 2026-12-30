@@ -1,0 +1,5 @@
+Package {
+    name: "faylumi_blood"
+    version: "0.1.0"
+    entry: "faylumi_blood.main"
+}

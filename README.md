@@ -51,6 +51,7 @@ gradle assembleDebug testDebugUnitTest lintDebug
 - [Development Progress](docs/PROGRESS.md)
 - [Changelog](CHANGELOG.md)
 - [Security Policy](SECURITY.md)
+- [Blood Companion CLI Experiment](experiments/faylumi-blood/README.md)
 
 ## Contributing
 
