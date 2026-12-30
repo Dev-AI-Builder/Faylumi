@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Search
@@ -176,6 +177,9 @@ fun LibraryScreen(
                                             if (note.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                                             contentDescription = stringResource(R.string.action_favorite)
                                         )
+                                    }
+                                    IconButton(onClick = { editingNote = note; showNoteDialog = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
                                     }
                                     IconButton(onClick = { noteToDelete = note }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)

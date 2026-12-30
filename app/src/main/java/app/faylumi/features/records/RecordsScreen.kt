@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -69,6 +70,17 @@ fun RecordsScreen(
 
     var tab by remember { mutableIntStateOf(0) }
     var showAdd by remember { mutableStateOf(false) }
+    var editingExpense by remember { mutableStateOf<ExpenseEntity?>(null) }
+    var editingIncome by remember { mutableStateOf<IncomeEntity?>(null) }
+    var editingBudget by remember { mutableStateOf<BudgetEntity?>(null) }
+    var editingGoal by remember { mutableStateOf<SavingsGoalEntity?>(null) }
+
+    val clearEditing = {
+        editingExpense = null
+        editingIncome = null
+        editingBudget = null
+        editingGoal = null
+    }
 
     val totalSpent = remember(expenses) { expenses.sumOf { it.amountMinor } }
     val totalIncome = remember(income) { income.sumOf { it.amountMinor } }
@@ -109,6 +121,9 @@ fun RecordsScreen(
                                         Text("${e.category} • ${e.date}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Text(FaylumiLogic.formatMoneyMinor(e.amountMinor, e.currencyCode), style = MaterialTheme.typography.titleMedium)
+                                    IconButton(onClick = { clearEditing(); editingExpense = e; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteExpense(e.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -127,6 +142,9 @@ fun RecordsScreen(
                                         Text("${inc.category} • ${inc.date}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Text(FaylumiLogic.formatMoneyMinor(inc.amountMinor, inc.currencyCode), style = MaterialTheme.typography.titleMedium)
+                                    IconButton(onClick = { clearEditing(); editingIncome = inc; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteIncome(inc.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -156,6 +174,9 @@ fun RecordsScreen(
                                             style = MaterialTheme.typography.labelLarge
                                         )
                                     }
+                                    IconButton(onClick = { clearEditing(); editingBudget = b; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteBudget(b.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -184,6 +205,9 @@ fun RecordsScreen(
                                     OutlinedButton(onClick = {
                                         scope.launch { repo.saveGoal(g.copy(currentMinor = g.currentMinor + 10000L)) }
                                     }) { Text("+100") }
+                                    IconButton(onClick = { clearEditing(); editingGoal = g; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteGoal(g.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -201,7 +225,7 @@ fun RecordsScreen(
             }
         }
         FloatingActionButton(
-            onClick = { showAdd = true },
+            onClick = { clearEditing(); showAdd = true },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
@@ -209,19 +233,73 @@ fun RecordsScreen(
     }
 
     if (showAdd) {
-        var title by remember { mutableStateOf("") }
-        var amount by remember { mutableStateOf("") }
-        var category by remember { mutableStateOf("General") }
+        val isEditing = (tab == 0 && editingExpense != null) ||
+            (tab == 1 && editingIncome != null) ||
+            (tab == 2 && editingBudget != null) ||
+            (tab == 3 && editingGoal != null)
+        val dialogKey = listOf(tab, editingExpense?.id, editingIncome?.id, editingBudget?.id, editingGoal?.id)
+        val formatMinor = { minor: Long -> "%.2f".format(minor / 100.0) }
+
+        var title by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingExpense?.description ?: ""
+                    1 -> editingIncome?.description ?: ""
+                    2 -> editingBudget?.title ?: ""
+                    else -> editingGoal?.title ?: ""
+                }
+            )
+        }
+        var amount by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingExpense?.let { formatMinor(it.amountMinor) } ?: ""
+                    1 -> editingIncome?.let { formatMinor(it.amountMinor) } ?: ""
+                    2 -> editingBudget?.let { formatMinor(it.limitMinor) } ?: ""
+                    else -> editingGoal?.let { formatMinor(it.targetMinor) } ?: ""
+                }
+            )
+        }
+        var currentSaved by remember(dialogKey) {
+            mutableStateOf(editingGoal?.let { formatMinor(it.currentMinor) } ?: "0.00")
+        }
+        var category by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingExpense?.category ?: "General"
+                    1 -> editingIncome?.category ?: "Income"
+                    2 -> editingBudget?.category ?: "General"
+                    else -> "General"
+                }
+            )
+        }
+        var dateOrMonth by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingExpense?.date ?: LocalDate.now().toString()
+                    1 -> editingIncome?.date ?: LocalDate.now().toString()
+                    2 -> editingBudget?.monthKey ?: YearMonth.now().toString()
+                    else -> ""
+                }
+            )
+        }
         var err by remember { mutableStateOf<String?>(null) }
+
+        val addTitles = listOf("Add expense", "Add income", "Add monthly budget", "Add savings goal")
+        val editTitles = listOf("Edit expense", "Edit income", "Edit monthly budget", "Edit savings goal")
+
         AlertDialog(
-            onDismissRequest = { showAdd = false },
-            title = { Text(listOf("Add expense", "Add income", "Add monthly budget", "Add savings goal")[tab]) },
+            onDismissRequest = { showAdd = false; clearEditing() },
+            title = { Text((if (isEditing) editTitles else addTitles)[tab]) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text("Description / Title *") }, singleLine = true)
-                    OutlinedTextField(value = amount, onValueChange = { amount = it; err = null }, label = { Text("Amount * (e.g. 250.50)") }, singleLine = true)
-                    if (tab in 0..2) {
+                    OutlinedTextField(value = amount, onValueChange = { amount = it; err = null }, label = { Text(if (tab == 3) "Target amount *" else "Amount * (e.g. 250.50)") }, singleLine = true)
+                    if (tab == 3) {
+                        OutlinedTextField(value = currentSaved, onValueChange = { currentSaved = it; err = null }, label = { Text("Current saved amount") }, singleLine = true)
+                    } else {
                         OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text("Category") }, singleLine = true)
+                        OutlinedTextField(value = dateOrMonth, onValueChange = { dateOrMonth = it }, label = { Text(if (tab == 2) "Month (yyyy-MM)" else "Date (yyyy-MM-dd)") }, singleLine = true)
                     }
                     err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 }
@@ -229,23 +307,52 @@ fun RecordsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     val minor = FaylumiLogic.parseMoneyToMinor(amount)
+                    val savedMinor = if (tab == 3) FaylumiLogic.parseMoneyToMinor(currentSaved) ?: 0L else 0L
                     if (title.isBlank() || minor == null) {
                         err = "Enter a valid title and positive amount."
                     } else {
                         val now = System.currentTimeMillis()
                         scope.launch {
                             when (tab) {
-                                0 -> repo.saveExpense(ExpenseEntity(UUID.randomUUID().toString(), minor, "INR", title.trim(), category.trim().ifEmpty { "General" }, LocalDate.now().toString(), "", now))
-                                1 -> repo.saveIncome(IncomeEntity(UUID.randomUUID().toString(), minor, "INR", title.trim(), category.trim().ifEmpty { "Income" }, LocalDate.now().toString(), now))
-                                2 -> repo.saveBudget(BudgetEntity(UUID.randomUUID().toString(), title.trim(), category.trim().ifEmpty { null }, YearMonth.now().toString(), minor, "INR"))
-                                3 -> repo.saveGoal(SavingsGoalEntity(UUID.randomUUID().toString(), title.trim(), minor, 0L, "INR", null, now))
+                                0 -> repo.saveExpense(
+                                    editingExpense?.copy(
+                                        amountMinor = minor,
+                                        description = title.trim(),
+                                        category = category.trim().ifEmpty { "General" },
+                                        date = dateOrMonth.trim().ifEmpty { LocalDate.now().toString() }
+                                    ) ?: ExpenseEntity(UUID.randomUUID().toString(), minor, "INR", title.trim(), category.trim().ifEmpty { "General" }, dateOrMonth.trim().ifEmpty { LocalDate.now().toString() }, "", now)
+                                )
+                                1 -> repo.saveIncome(
+                                    editingIncome?.copy(
+                                        amountMinor = minor,
+                                        description = title.trim(),
+                                        category = category.trim().ifEmpty { "Income" },
+                                        date = dateOrMonth.trim().ifEmpty { LocalDate.now().toString() }
+                                    ) ?: IncomeEntity(UUID.randomUUID().toString(), minor, "INR", title.trim(), category.trim().ifEmpty { "Income" }, dateOrMonth.trim().ifEmpty { LocalDate.now().toString() }, now)
+                                )
+                                2 -> repo.saveBudget(
+                                    editingBudget?.copy(
+                                        title = title.trim(),
+                                        category = category.trim().ifEmpty { null },
+                                        monthKey = dateOrMonth.trim().ifEmpty { YearMonth.now().toString() },
+                                        limitMinor = minor
+                                    ) ?: BudgetEntity(UUID.randomUUID().toString(), title.trim(), category.trim().ifEmpty { null }, dateOrMonth.trim().ifEmpty { YearMonth.now().toString() }, minor, "INR")
+                                )
+                                3 -> repo.saveGoal(
+                                    editingGoal?.copy(
+                                        title = title.trim(),
+                                        targetMinor = minor,
+                                        currentMinor = savedMinor
+                                    ) ?: SavingsGoalEntity(UUID.randomUUID().toString(), title.trim(), minor, savedMinor, "INR", null, now)
+                                )
                             }
                         }
                         showAdd = false
+                        clearEditing()
                     }
                 }) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showAdd = false; clearEditing() }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }

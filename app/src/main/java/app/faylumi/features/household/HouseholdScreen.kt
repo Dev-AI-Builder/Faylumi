@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FloatingActionButton
@@ -74,6 +75,18 @@ fun HouseholdScreen(
 
     var tab by remember { mutableIntStateOf(0) }
     var showAddDialog by remember { mutableStateOf(false) }
+    var editingItem by remember { mutableStateOf<HouseholdItemEntity?>(null) }
+    var editingWarranty by remember { mutableStateOf<WarrantyEntity?>(null) }
+    var editingMaintenance by remember { mutableStateOf<MaintenanceEntity?>(null) }
+    var editingShoppingList by remember { mutableStateOf<ShoppingListEntity?>(null) }
+    var editingShoppingItem by remember { mutableStateOf<ShoppingListItemEntity?>(null) }
+
+    val clearEditing = {
+        editingItem = null
+        editingWarranty = null
+        editingMaintenance = null
+        editingShoppingList = null
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -101,6 +114,9 @@ fun HouseholdScreen(
                                         Text("Location: ${item.location.ifBlank { "Not set" }} • ${item.category}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         if (item.notes.isNotBlank()) Text(item.notes, style = MaterialTheme.typography.bodySmall)
                                     }
+                                    IconButton(onClick = { clearEditing(); editingItem = item; showAddDialog = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteHouseholdItem(item.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -123,6 +139,9 @@ fun HouseholdScreen(
                                         Text(w.productName, style = MaterialTheme.typography.titleMedium)
                                         Text("Ends: ${w.warrantyEndDate} • ${w.store.ifBlank { "Store N/A" }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         if (w.notes.isNotBlank()) Text(w.notes, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    IconButton(onClick = { clearEditing(); editingWarranty = w; showAddDialog = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
                                     }
                                     IconButton(onClick = { scope.launch { repo.deleteWarranty(w.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
@@ -152,6 +171,9 @@ fun HouseholdScreen(
                                             repo.saveMaintenance(m.copy(lastCompletedAt = System.currentTimeMillis(), completionCount = m.completionCount + 1))
                                         }
                                     }) { Text("Done") }
+                                    IconButton(onClick = { clearEditing(); editingMaintenance = m; showAddDialog = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteMaintenance(m.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -173,6 +195,9 @@ fun HouseholdScreen(
                             FaylumiCard {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(list.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                    IconButton(onClick = { clearEditing(); editingShoppingList = list; showAddDialog = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteShoppingList(list.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -184,6 +209,9 @@ fun HouseholdScreen(
                                             onCheckedChange = { c -> scope.launch { repo.toggleShoppingItem(si.id, c) } }
                                         )
                                         Text("${si.name} (${si.quantity})", modifier = Modifier.weight(1f))
+                                        IconButton(onClick = { editingShoppingItem = si }) {
+                                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                        }
                                         IconButton(onClick = { scope.launch { repo.deleteShoppingItem(si.id) } }) {
                                             Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete))
                                         }
@@ -215,7 +243,7 @@ fun HouseholdScreen(
         }
 
         FloatingActionButton(
-            onClick = { showAddDialog = true },
+            onClick = { clearEditing(); showAddDialog = true },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
@@ -223,14 +251,68 @@ fun HouseholdScreen(
     }
 
     if (showAddDialog) {
-        var f1 by remember { mutableStateOf("") }
-        var f2 by remember { mutableStateOf("") }
-        var f3 by remember { mutableStateOf(if (tab == 1) LocalDate.now().plusYears(1).toString() else "1") }
-        var attachmentPath by remember { mutableStateOf<String?>(null) }
+        val isEditing = (tab == 0 && editingItem != null) ||
+            (tab == 1 && editingWarranty != null) ||
+            (tab == 2 && editingMaintenance != null) ||
+            (tab == 3 && editingShoppingList != null)
+        val dialogKey = listOf(tab, editingItem?.id, editingWarranty?.id, editingMaintenance?.id, editingShoppingList?.id)
+
+        var f1 by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingItem?.name ?: ""
+                    1 -> editingWarranty?.productName ?: ""
+                    2 -> editingMaintenance?.title ?: ""
+                    else -> editingShoppingList?.title ?: ""
+                }
+            )
+        }
+        var f2 by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingItem?.location ?: ""
+                    1 -> editingWarranty?.store ?: ""
+                    2 -> editingMaintenance?.recurrenceRule ?: ""
+                    else -> ""
+                }
+            )
+        }
+        var f3 by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingItem?.quantity?.toString() ?: "1"
+                    1 -> editingWarranty?.warrantyEndDate ?: LocalDate.now().plusYears(1).toString()
+                    else -> ""
+                }
+            )
+        }
+        var notes by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingItem?.notes ?: ""
+                    1 -> editingWarranty?.notes ?: ""
+                    2 -> editingMaintenance?.notes ?: ""
+                    else -> ""
+                }
+            )
+        }
+        var attachmentPath by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingItem?.photoPath
+                    1 -> editingWarranty?.receiptPath
+                    2 -> editingMaintenance?.attachmentPath
+                    else -> null
+                }
+            )
+        }
+
+        val addTitles = listOf("Add item & location", "Add warranty & receipt", "Add maintenance task", "New shopping list")
+        val editTitles = listOf("Edit item & location", "Edit warranty & receipt", "Edit maintenance task", "Edit shopping list")
 
         AlertDialog(
-            onDismissRequest = { showAddDialog = false },
-            title = { Text(listOf("Add item & location", "Add warranty & receipt", "Add maintenance task", "New shopping list")[tab]) },
+            onDismissRequest = { showAddDialog = false; clearEditing() },
+            title = { Text((if (isEditing) editTitles else addTitles)[tab]) },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -241,13 +323,16 @@ fun HouseholdScreen(
                         OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text("Where is it kept?") }, singleLine = true)
                         QuickLocationChips(selectedLocation = f2, onSelect = { f2 = it })
                         OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Quantity") }, singleLine = true)
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
                         AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach item photo / bill")
                     } else if (tab == 1) {
                         OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text("Store / seller") }, singleLine = true)
                         OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Warranty end date (yyyy-MM-dd)") }, singleLine = true)
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
                         AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach receipt / warranty PDF")
                     } else if (tab == 2) {
                         OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text("Repeat (WEEKLY/MONTHLY/QUARTERLY)") }, singleLine = true)
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
                         AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach service bill / manual")
                     }
                 }
@@ -258,17 +343,70 @@ fun HouseholdScreen(
                         val now = System.currentTimeMillis()
                         scope.launch {
                             when (tab) {
-                                0 -> repo.saveHouseholdItem(HouseholdItemEntity(UUID.randomUUID().toString(), f1.trim(), "General", f3.toIntOrNull()?.coerceAtLeast(1) ?: 1, f2.trim(), null, "", attachmentPath, now))
-                                1 -> repo.saveWarranty(WarrantyEntity(UUID.randomUUID().toString(), f1.trim(), LocalDate.now().toString(), f3.trim().ifEmpty { LocalDate.now().plusYears(1).toString() }, f2.trim(), attachmentPath, "", now))
-                                2 -> repo.saveMaintenance(MaintenanceEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim().ifEmpty { "MONTHLY" }, null, null, 0, "", attachmentPath, now))
-                                3 -> repo.saveShoppingList(ShoppingListEntity(UUID.randomUUID().toString(), f1.trim(), false, now))
+                                0 -> repo.saveHouseholdItem(
+                                    editingItem?.copy(
+                                        name = f1.trim(),
+                                        quantity = f3.toIntOrNull()?.coerceAtLeast(1) ?: 1,
+                                        location = f2.trim(),
+                                        notes = notes.trim(),
+                                        photoPath = attachmentPath
+                                    ) ?: HouseholdItemEntity(UUID.randomUUID().toString(), f1.trim(), "General", f3.toIntOrNull()?.coerceAtLeast(1) ?: 1, f2.trim(), null, notes.trim(), attachmentPath, now)
+                                )
+                                1 -> repo.saveWarranty(
+                                    editingWarranty?.copy(
+                                        productName = f1.trim(),
+                                        warrantyEndDate = f3.trim().ifEmpty { LocalDate.now().plusYears(1).toString() },
+                                        store = f2.trim(),
+                                        receiptPath = attachmentPath,
+                                        notes = notes.trim()
+                                    ) ?: WarrantyEntity(UUID.randomUUID().toString(), f1.trim(), LocalDate.now().toString(), f3.trim().ifEmpty { LocalDate.now().plusYears(1).toString() }, f2.trim(), attachmentPath, notes.trim(), now)
+                                )
+                                2 -> repo.saveMaintenance(
+                                    editingMaintenance?.copy(
+                                        title = f1.trim(),
+                                        recurrenceRule = f2.trim().ifEmpty { "MONTHLY" },
+                                        notes = notes.trim(),
+                                        attachmentPath = attachmentPath
+                                    ) ?: MaintenanceEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim().ifEmpty { "MONTHLY" }, null, null, 0, notes.trim(), attachmentPath, now)
+                                )
+                                3 -> repo.saveShoppingList(
+                                    editingShoppingList?.copy(title = f1.trim())
+                                        ?: ShoppingListEntity(UUID.randomUUID().toString(), f1.trim(), false, now)
+                                )
                             }
                         }
                         showAddDialog = false
+                        clearEditing()
                     }
                 }) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showAddDialog = false; clearEditing() }) { Text(stringResource(R.string.action_cancel)) } }
+        )
+    }
+
+    editingShoppingItem?.let { si ->
+        var itemName by remember(si.id) { mutableStateOf(si.name) }
+        var itemQty by remember(si.id) { mutableStateOf(si.quantity) }
+        AlertDialog(
+            onDismissRequest = { editingShoppingItem = null },
+            title = { Text("Edit shopping item") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = itemName, onValueChange = { itemName = it }, label = { Text("Item name *") }, singleLine = true)
+                    OutlinedTextField(value = itemQty, onValueChange = { itemQty = it }, label = { Text("Quantity") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (itemName.isNotBlank()) {
+                        scope.launch {
+                            repo.saveShoppingItem(si.copy(name = itemName.trim(), quantity = itemQty.trim().ifEmpty { "1" }))
+                        }
+                        editingShoppingItem = null
+                    }
+                }) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = { TextButton(onClick = { editingShoppingItem = null }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }

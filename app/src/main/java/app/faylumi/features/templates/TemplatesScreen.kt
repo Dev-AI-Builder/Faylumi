@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
@@ -55,6 +56,8 @@ fun TemplatesScreen(
     val scope = rememberCoroutineScope()
     val templates by repo.observeTemplates().collectAsStateWithLifecycle(initialValue = emptyList())
     var showCreate by remember { mutableStateOf(false) }
+    var editingTemplate by remember { mutableStateOf<TemplateEntity?>(null) }
+    var editingBlocks by remember { mutableStateOf<List<TemplateBlockEntity>>(emptyList()) }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -62,6 +65,7 @@ fun TemplatesScreen(
             LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item { Spacer(modifier = Modifier.height(6.dp)) }
                 items(templates, key = { it.id }) { tpl ->
+                    val blocks by repo.observeTemplateBlocks(tpl.id).collectAsStateWithLifecycle(initialValue = emptyList())
                     FaylumiPageContainer {
                         FaylumiCard {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -69,6 +73,9 @@ fun TemplatesScreen(
                                     Text(tpl.title, style = MaterialTheme.typography.titleMedium)
                                     Text("${tpl.categoryName}" + if (tpl.isBuiltIn) " • Built-in" else " • Custom", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                     if (tpl.description.isNotBlank()) Text(tpl.description, style = MaterialTheme.typography.bodySmall)
+                                }
+                                IconButton(onClick = { editingTemplate = tpl; editingBlocks = blocks; showCreate = true }) {
+                                    Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
                                 }
                                 if (!tpl.isBuiltIn) {
                                     IconButton(onClick = { scope.launch { repo.deleteTemplate(tpl.id) } }) {
@@ -90,7 +97,7 @@ fun TemplatesScreen(
             }
         }
         FloatingActionButton(
-            onClick = { showCreate = true },
+            onClick = { editingTemplate = null; editingBlocks = emptyList(); showCreate = true },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
@@ -98,12 +105,22 @@ fun TemplatesScreen(
     }
 
     if (showCreate) {
-        var title by remember { mutableStateOf("") }
-        var desc by remember { mutableStateOf("") }
-        var lines by remember { mutableStateOf("") }
+        var title by remember(editingTemplate) { mutableStateOf(editingTemplate?.title ?: "") }
+        var desc by remember(editingTemplate) { mutableStateOf(editingTemplate?.description ?: "") }
+        var lines by remember(editingTemplate, editingBlocks) {
+            mutableStateOf(editingBlocks.sortedBy { it.sortOrder }.joinToString("\n") { it.label })
+        }
         AlertDialog(
-            onDismissRequest = { showCreate = false },
-            title = { Text("Create template") },
+            onDismissRequest = { showCreate = false; editingTemplate = null; editingBlocks = emptyList() },
+            title = {
+                Text(
+                    when {
+                        editingTemplate == null -> "Create template"
+                        editingTemplate?.isBuiltIn == true -> "Edit as custom copy"
+                        else -> "Edit template"
+                    }
+                )
+            },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Template title *") }, singleLine = true)
@@ -114,21 +131,28 @@ fun TemplatesScreen(
             confirmButton = {
                 TextButton(onClick = {
                     if (title.isNotBlank()) {
-                        val tid = UUID.randomUUID().toString()
+                        val existing = editingTemplate
+                        val tid = if (existing != null && !existing.isBuiltIn) existing.id else UUID.randomUUID().toString()
                         val blocks = lines.lines().map { it.trim() }.filter { it.isNotEmpty() }.mapIndexed { i, text ->
                             TemplateBlockEntity(UUID.randomUUID().toString(), tid, "CHECKLIST", text, "", i)
                         }
                         scope.launch {
                             repo.saveTemplate(
-                                TemplateEntity(tid, title.trim(), desc.trim(), "Personal", "#55B9A7", false, System.currentTimeMillis()),
+                                if (existing != null && !existing.isBuiltIn) {
+                                    existing.copy(title = title.trim(), description = desc.trim())
+                                } else {
+                                    TemplateEntity(tid, title.trim(), desc.trim(), existing?.categoryName ?: "Personal", existing?.coverColorHex ?: "#55B9A7", false, System.currentTimeMillis())
+                                },
                                 blocks
                             )
                         }
                         showCreate = false
+                        editingTemplate = null
+                        editingBlocks = emptyList()
                     }
                 }) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { showCreate = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showCreate = false; editingTemplate = null; editingBlocks = emptyList() }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }

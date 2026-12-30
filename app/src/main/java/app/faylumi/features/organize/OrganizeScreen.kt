@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -95,8 +96,12 @@ fun OrganizeScreen(
 
     var tabIndex by remember { mutableIntStateOf(0) }
     var showTaskDialog by remember { mutableStateOf(false) }
+    var editingTask by remember { mutableStateOf<TaskEntity?>(null) }
     var showReminderDialog by remember { mutableStateOf(false) }
+    var editingReminder by remember { mutableStateOf<ReminderEntity?>(null) }
     var showRoutineDialog by remember { mutableStateOf(false) }
+    var editingRoutine by remember { mutableStateOf<RoutineEntity?>(null) }
+    var editingRoutineSteps by remember { mutableStateOf<List<RoutineStepEntity>>(emptyList()) }
     var taskToDelete by remember { mutableStateOf<TaskEntity?>(null) }
     var reminderToDelete by remember { mutableStateOf<ReminderEntity?>(null) }
     var routineToDelete by remember { mutableStateOf<RoutineEntity?>(null) }
@@ -188,6 +193,9 @@ fun OrganizeScreen(
                                                 Text(task.description, style = MaterialTheme.typography.bodySmall)
                                             }
                                         }
+                                        IconButton(onClick = { editingTask = task; showTaskDialog = true }) {
+                                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                        }
                                         IconButton(onClick = { taskToDelete = task }) {
                                             Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                         }
@@ -220,7 +228,7 @@ fun OrganizeScreen(
                                     title = "No reminders yet",
                                     body = "Schedule local offline alerts with optional repeat rules.",
                                     actionLabel = "Add reminder",
-                                    onAction = { showReminderDialog = true }
+                                    onAction = { editingReminder = null; showReminderDialog = true }
                                 )
                             }
                         }
@@ -243,6 +251,9 @@ fun OrganizeScreen(
                                             checked = rem.isEnabled,
                                             onCheckedChange = { scope.launch { repo.toggleReminder(rem) } }
                                         )
+                                        IconButton(onClick = { editingReminder = rem; showReminderDialog = true }) {
+                                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                        }
                                         IconButton(onClick = { reminderToDelete = rem }) {
                                             Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                         }
@@ -261,7 +272,7 @@ fun OrganizeScreen(
                                     title = "No routines yet",
                                     body = "Build reusable sequences like morning, evening, or study routines.",
                                     actionLabel = "Add routine",
-                                    onAction = { showRoutineDialog = true }
+                                    onAction = { editingRoutine = null; editingRoutineSteps = emptyList(); showRoutineDialog = true }
                                 )
                             }
                         }
@@ -281,6 +292,9 @@ fun OrganizeScreen(
                                             Text("$done / ${steps.size} steps complete", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Row {
+                                            IconButton(onClick = { editingRoutine = routine; editingRoutineSteps = steps; showRoutineDialog = true }) {
+                                                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                            }
                                             IconButton(onClick = { scope.launch { repo.resetRoutine(routine.id) } }) {
                                                 Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.action_reset))
                                             }
@@ -353,9 +367,9 @@ fun OrganizeScreen(
             FloatingActionButton(
                 onClick = {
                     when (tabIndex) {
-                        0 -> showTaskDialog = true
-                        1 -> showReminderDialog = true
-                        2 -> showRoutineDialog = true
+                        0 -> { editingTask = null; showTaskDialog = true }
+                        1 -> { editingReminder = null; showReminderDialog = true }
+                        2 -> { editingRoutine = null; editingRoutineSteps = emptyList(); showRoutineDialog = true }
                     }
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
@@ -371,20 +385,24 @@ fun OrganizeScreen(
 
     if (showTaskDialog) {
         AddTaskDialog(
-            onSave = { t -> scope.launch { repo.saveTask(t) }; showTaskDialog = false },
-            onDismiss = { showTaskDialog = false }
+            initial = editingTask,
+            onSave = { t -> scope.launch { repo.saveTask(t) }; showTaskDialog = false; editingTask = null },
+            onDismiss = { showTaskDialog = false; editingTask = null }
         )
     }
     if (showReminderDialog) {
         AddReminderDialog(
-            onSave = { r -> scope.launch { repo.saveReminder(r) }; showReminderDialog = false },
-            onDismiss = { showReminderDialog = false }
+            initial = editingReminder,
+            onSave = { r -> scope.launch { repo.saveReminder(r) }; showReminderDialog = false; editingReminder = null },
+            onDismiss = { showReminderDialog = false; editingReminder = null }
         )
     }
     if (showRoutineDialog) {
         AddRoutineDialog(
-            onSave = { r, steps -> scope.launch { repo.saveRoutine(r, steps) }; showRoutineDialog = false },
-            onDismiss = { showRoutineDialog = false }
+            initial = editingRoutine,
+            initialSteps = editingRoutineSteps,
+            onSave = { r, steps -> scope.launch { repo.saveRoutine(r, steps) }; showRoutineDialog = false; editingRoutine = null; editingRoutineSteps = emptyList() },
+            onDismiss = { showRoutineDialog = false; editingRoutine = null; editingRoutineSteps = emptyList() }
         )
     }
     taskToDelete?.let { t ->
@@ -475,16 +493,20 @@ private fun OfflineMonthCalendar(
 }
 
 @Composable
-private fun AddTaskDialog(onSave: (TaskEntity) -> Unit, onDismiss: () -> Unit) {
-    var title by remember { mutableStateOf("") }
-    var desc by remember { mutableStateOf("") }
-    var dueDate by remember { mutableStateOf(LocalDate.now().toString()) }
-    var priority by remember { mutableStateOf("MEDIUM") }
+private fun AddTaskDialog(
+    initial: TaskEntity?,
+    onSave: (TaskEntity) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var title by remember(initial) { mutableStateOf(initial?.title ?: "") }
+    var desc by remember(initial) { mutableStateOf(initial?.description ?: "") }
+    var dueDate by remember(initial) { mutableStateOf(initial?.dueDate ?: LocalDate.now().toString()) }
+    var priority by remember(initial) { mutableStateOf(initial?.priority ?: "MEDIUM") }
     var err by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New task") },
+        title = { Text(if (initial == null) "New task" else "Edit task") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text("Title *") }, singleLine = true)
@@ -503,7 +525,14 @@ private fun AddTaskDialog(onSave: (TaskEntity) -> Unit, onDismiss: () -> Unit) {
                 if (title.isBlank()) err = "Title is required."
                 else {
                     val now = System.currentTimeMillis()
-                    onSave(TaskEntity(UUID.randomUUID().toString(), title.trim(), desc.trim(), dueDate.trim().ifEmpty { null }, null, priority, null, null, false, null, now, now))
+                    val task = initial?.copy(
+                        title = title.trim(),
+                        description = desc.trim(),
+                        dueDate = dueDate.trim().ifEmpty { null },
+                        priority = priority,
+                        updatedAt = now
+                    ) ?: TaskEntity(UUID.randomUUID().toString(), title.trim(), desc.trim(), dueDate.trim().ifEmpty { null }, null, priority, null, null, false, null, now, now)
+                    onSave(task)
                 }
             }) { Text(stringResource(R.string.action_save)) }
         },
@@ -512,17 +541,24 @@ private fun AddTaskDialog(onSave: (TaskEntity) -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun AddReminderDialog(onSave: (ReminderEntity) -> Unit, onDismiss: () -> Unit) {
-    var title by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf("") }
-    var dateText by remember { mutableStateOf(LocalDate.now().toString()) }
-    var timeText by remember { mutableStateOf("09:00") }
-    var repeat by remember { mutableStateOf("NONE") }
+private fun AddReminderDialog(
+    initial: ReminderEntity?,
+    onSave: (ReminderEntity) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val initialZdt = remember(initial) {
+        initial?.let { Instant.ofEpochMilli(it.triggerAtEpochMs).atZone(ZoneId.systemDefault()) }
+    }
+    var title by remember(initial) { mutableStateOf(initial?.title ?: "") }
+    var message by remember(initial) { mutableStateOf(initial?.message ?: "") }
+    var dateText by remember(initial) { mutableStateOf(initialZdt?.toLocalDate()?.toString() ?: LocalDate.now().toString()) }
+    var timeText by remember(initial) { mutableStateOf(initialZdt?.toLocalTime()?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "09:00") }
+    var repeat by remember(initial) { mutableStateOf(initial?.repeatRule ?: "NONE") }
     var err by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New reminder") },
+        title = { Text(if (initial == null) "New reminder" else "Edit reminder") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text("Title *") }, singleLine = true)
@@ -551,7 +587,13 @@ private fun AddReminderDialog(onSave: (ReminderEntity) -> Unit, onDismiss: () ->
                 }
                 val epoch = ZonedDateTime.of(parsedDate, parsedTime, ZoneId.systemDefault()).toInstant().toEpochMilli()
                 val now = System.currentTimeMillis()
-                onSave(ReminderEntity(UUID.randomUUID().toString(), title.trim(), message.trim(), epoch, repeat, true, null, null, null, now))
+                val rem = initial?.copy(
+                    title = title.trim(),
+                    message = message.trim(),
+                    triggerAtEpochMs = epoch,
+                    repeatRule = repeat
+                ) ?: ReminderEntity(UUID.randomUUID().toString(), title.trim(), message.trim(), epoch, repeat, true, null, null, null, now)
+                onSave(rem)
             }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
@@ -559,14 +601,21 @@ private fun AddReminderDialog(onSave: (ReminderEntity) -> Unit, onDismiss: () ->
 }
 
 @Composable
-private fun AddRoutineDialog(onSave: (RoutineEntity, List<RoutineStepEntity>) -> Unit, onDismiss: () -> Unit) {
-    var title by remember { mutableStateOf("") }
-    var stepsText by remember { mutableStateOf("") }
+private fun AddRoutineDialog(
+    initial: RoutineEntity?,
+    initialSteps: List<RoutineStepEntity>,
+    onSave: (RoutineEntity, List<RoutineStepEntity>) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var title by remember(initial) { mutableStateOf(initial?.title ?: "") }
+    var stepsText by remember(initial, initialSteps) {
+        mutableStateOf(initialSteps.sortedBy { it.sortOrder }.joinToString("\n") { it.title })
+    }
     var err by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New routine") },
+        title = { Text(if (initial == null) "New routine" else "Edit routine") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text("Routine title *") }, singleLine = true)
@@ -579,10 +628,16 @@ private fun AddRoutineDialog(onSave: (RoutineEntity, List<RoutineStepEntity>) ->
                 if (title.isBlank()) err = "Title is required."
                 else {
                     val now = System.currentTimeMillis()
-                    val rid = UUID.randomUUID().toString()
+                    val rid = initial?.id ?: UUID.randomUUID().toString()
+                    val existingByTitle = initialSteps.associateBy { it.title.trim() }
                     val steps = stepsText.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                        .mapIndexed { i, s -> RoutineStepEntity(UUID.randomUUID().toString(), rid, s, "", false, i) }
-                    onSave(RoutineEntity(rid, title.trim(), "", null, null, null, now, now), steps)
+                        .mapIndexed { i, s ->
+                            existingByTitle[s]?.copy(sortOrder = i)
+                                ?: RoutineStepEntity(UUID.randomUUID().toString(), rid, s, "", false, i)
+                        }
+                    val routine = initial?.copy(title = title.trim(), updatedAt = now)
+                        ?: RoutineEntity(rid, title.trim(), "", null, null, null, now, now)
+                    onSave(routine, steps)
                 }
             }) { Text(stringResource(R.string.action_save)) }
         },

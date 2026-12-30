@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FloatingActionButton
@@ -57,6 +58,7 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
     val scope = rememberCoroutineScope()
     val plans by repo.observeTravelPlans().collectAsStateWithLifecycle(initialValue = emptyList())
     var showAdd by remember { mutableStateOf(false) }
+    var editingPlan by remember { mutableStateOf<TravelPlanEntity?>(null) }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -82,6 +84,9 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                                         Text(plan.title, style = MaterialTheme.typography.titleMedium)
                                         if (plan.destination.isNotBlank()) Text(plan.destination, style = MaterialTheme.typography.bodySmall)
                                         if (!plan.startDate.isNullOrBlank()) Text("${plan.startDate} → ${plan.endDate ?: ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    IconButton(onClick = { editingPlan = plan; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
                                     }
                                     IconButton(onClick = { scope.launch { repo.deleteTravelPlan(plan.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
@@ -121,7 +126,7 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
             }
         }
         FloatingActionButton(
-            onClick = { showAdd = true },
+            onClick = { editingPlan = null; showAdd = true },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
@@ -129,18 +134,22 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
     }
 
     if (showAdd) {
-        var title by remember { mutableStateOf("") }
-        var dest by remember { mutableStateOf("") }
-        var itinerary by remember { mutableStateOf("") }
-        var reservations by remember { mutableStateOf("") }
-        var attachmentPath by remember { mutableStateOf<String?>(null) }
+        var title by remember(editingPlan) { mutableStateOf(editingPlan?.title ?: "") }
+        var dest by remember(editingPlan) { mutableStateOf(editingPlan?.destination ?: "") }
+        var startDate by remember(editingPlan) { mutableStateOf(editingPlan?.startDate ?: "") }
+        var endDate by remember(editingPlan) { mutableStateOf(editingPlan?.endDate ?: "") }
+        var itinerary by remember(editingPlan) { mutableStateOf(editingPlan?.itineraryNotes ?: "") }
+        var reservations by remember(editingPlan) { mutableStateOf(editingPlan?.reservationNotes ?: "") }
+        var attachmentPath by remember(editingPlan) { mutableStateOf(editingPlan?.attachmentPath) }
         AlertDialog(
-            onDismissRequest = { showAdd = false },
-            title = { Text("New travel plan") },
+            onDismissRequest = { showAdd = false; editingPlan = null },
+            title = { Text(if (editingPlan == null) "New travel plan" else "Edit travel plan") },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Trip title *") }, singleLine = true)
                     OutlinedTextField(value = dest, onValueChange = { dest = it }, label = { Text("Destination") }, singleLine = true)
+                    OutlinedTextField(value = startDate, onValueChange = { startDate = it }, label = { Text("Start date (yyyy-MM-dd)") }, singleLine = true)
+                    OutlinedTextField(value = endDate, onValueChange = { endDate = it }, label = { Text("End date (yyyy-MM-dd)") }, singleLine = true)
                     OutlinedTextField(value = itinerary, onValueChange = { itinerary = it }, label = { Text("Itinerary notes") })
                     OutlinedTextField(value = reservations, onValueChange = { reservations = it }, label = { Text("Reservation notes") })
                     AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach ticket / boarding pass")
@@ -150,13 +159,24 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                 TextButton(onClick = {
                     if (title.isNotBlank()) {
                         scope.launch {
-                            repo.saveTravelPlan(TravelPlanEntity(UUID.randomUUID().toString(), title.trim(), dest.trim(), null, null, itinerary.trim(), reservations.trim(), "", attachmentPath, System.currentTimeMillis()))
+                            repo.saveTravelPlan(
+                                editingPlan?.copy(
+                                    title = title.trim(),
+                                    destination = dest.trim(),
+                                    startDate = startDate.trim().ifEmpty { null },
+                                    endDate = endDate.trim().ifEmpty { null },
+                                    itineraryNotes = itinerary.trim(),
+                                    reservationNotes = reservations.trim(),
+                                    attachmentPath = attachmentPath
+                                ) ?: TravelPlanEntity(UUID.randomUUID().toString(), title.trim(), dest.trim(), startDate.trim().ifEmpty { null }, endDate.trim().ifEmpty { null }, itinerary.trim(), reservations.trim(), "", attachmentPath, System.currentTimeMillis())
+                            )
                         }
                         showAdd = false
+                        editingPlan = null
                     }
                 }) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showAdd = false; editingPlan = null }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }

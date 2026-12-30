@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
@@ -67,8 +68,19 @@ fun LearningScreen(
 
     var tab by remember { mutableIntStateOf(0) }
     var showAdd by remember { mutableStateOf(false) }
+    var editingFlashcard by remember { mutableStateOf<FlashcardEntity?>(null) }
+    var editingQuiz by remember { mutableStateOf<QuizEntity?>(null) }
+    var editingVocab by remember { mutableStateOf<VocabularyEntity?>(null) }
+    var editingSession by remember { mutableStateOf<StudySessionEntity?>(null) }
     var studyIdx by remember { mutableIntStateOf(0) }
     var showAnswer by remember { mutableStateOf(false) }
+
+    val clearEditing = {
+        editingFlashcard = null
+        editingQuiz = null
+        editingVocab = null
+        editingSession = null
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -116,6 +128,9 @@ fun LearningScreen(
                                                 Text(card.question, style = MaterialTheme.typography.titleMedium)
                                                 Text(card.answer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
+                                            IconButton(onClick = { clearEditing(); editingFlashcard = card; showAdd = true }) {
+                                                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                            }
                                             IconButton(onClick = { scope.launch { repo.deleteFlashcard(card.id) } }) {
                                                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                             }
@@ -143,6 +158,9 @@ fun LearningScreen(
                                     }
                                     if (questions.isNotEmpty() && !taking) {
                                         OutlinedButton(onClick = { taking = true; qIdx = 0; score = 0 }) { Text("Start") }
+                                    }
+                                    IconButton(onClick = { clearEditing(); editingQuiz = q; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
                                     }
                                     IconButton(onClick = { scope.launch { repo.deleteQuiz(q.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
@@ -201,6 +219,9 @@ fun LearningScreen(
                                         Text(v.meaning, style = MaterialTheme.typography.bodyMedium)
                                         if (v.example.isNotBlank()) Text("Example: ${v.example}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
+                                    IconButton(onClick = { clearEditing(); editingVocab = v; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteVocabulary(v.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -219,6 +240,9 @@ fun LearningScreen(
                                         Text("${s.subject} • ${s.durationMinutes} min", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         if (s.notes.isNotBlank()) Text(s.notes, style = MaterialTheme.typography.bodySmall)
                                     }
+                                    IconButton(onClick = { clearEditing(); editingSession = s; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteStudySession(s.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -231,7 +255,7 @@ fun LearningScreen(
             }
         }
         FloatingActionButton(
-            onClick = { showAdd = true },
+            onClick = { clearEditing(); showAdd = true },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
@@ -239,12 +263,49 @@ fun LearningScreen(
     }
 
     if (showAdd) {
-        var f1 by remember { mutableStateOf("") }
-        var f2 by remember { mutableStateOf("") }
-        var f3 by remember { mutableStateOf("") }
+        val isEditing = (tab == 0 && editingFlashcard != null) ||
+            (tab == 1 && editingQuiz != null) ||
+            (tab == 2 && editingVocab != null) ||
+            (tab == 3 && editingSession != null)
+        val dialogKey = listOf(tab, editingFlashcard?.id, editingQuiz?.id, editingVocab?.id, editingSession?.id)
+
+        var f1 by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingFlashcard?.question ?: ""
+                    1 -> editingQuiz?.title ?: ""
+                    2 -> editingVocab?.word ?: ""
+                    else -> editingSession?.title ?: ""
+                }
+            )
+        }
+        var f2 by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    0 -> editingFlashcard?.answer ?: ""
+                    2 -> editingVocab?.meaning ?: ""
+                    3 -> editingSession?.subject ?: ""
+                    else -> ""
+                }
+            )
+        }
+        var f3 by remember(dialogKey) {
+            mutableStateOf(
+                when (tab) {
+                    2 -> editingVocab?.example ?: ""
+                    3 -> editingSession?.durationMinutes?.toString() ?: "30"
+                    else -> ""
+                }
+            )
+        }
+        var notes by remember(dialogKey) { mutableStateOf(editingSession?.notes ?: "") }
+
+        val addTitles = listOf("New flashcard", "New quiz", "New vocabulary word", "Log study session")
+        val editTitles = listOf("Edit flashcard", "Edit quiz", "Edit vocabulary word", "Edit study session")
+
         AlertDialog(
-            onDismissRequest = { showAdd = false },
-            title = { Text(listOf("New flashcard", "New quiz", "New vocabulary word", "Log study session")[tab]) },
+            onDismissRequest = { showAdd = false; clearEditing() },
+            title = { Text((if (isEditing) editTitles else addTitles)[tab]) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text(listOf("Question *", "Quiz title *", "Word *", "Title *")[tab]) }, singleLine = true)
@@ -254,6 +315,9 @@ fun LearningScreen(
                     if (tab == 2 || tab == 3) {
                         OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text(if (tab == 2) "Example (optional)" else "Duration minutes (30)") }, singleLine = true)
                     }
+                    if (tab == 3) {
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
+                    }
                 }
             },
             confirmButton = {
@@ -262,17 +326,30 @@ fun LearningScreen(
                         val now = System.currentTimeMillis()
                         scope.launch {
                             when (tab) {
-                                0 -> if (f2.isNotBlank()) repo.saveFlashcard(FlashcardEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), "General", "", now))
-                                1 -> repo.saveQuiz(QuizEntity(UUID.randomUUID().toString(), f1.trim(), "General", null, null, now))
-                                2 -> if (f2.isNotBlank()) repo.saveVocabulary(VocabularyEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), f3.trim(), "General", now))
-                                3 -> repo.saveStudySession(StudySessionEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), now, f3.toIntOrNull()?.coerceAtLeast(1) ?: 30, ""))
+                                0 -> if (f2.isNotBlank()) repo.saveFlashcard(
+                                    editingFlashcard?.copy(question = f1.trim(), answer = f2.trim())
+                                        ?: FlashcardEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), "General", "", now)
+                                )
+                                1 -> repo.saveQuiz(
+                                    editingQuiz?.copy(title = f1.trim())
+                                        ?: QuizEntity(UUID.randomUUID().toString(), f1.trim(), "General", null, null, now)
+                                )
+                                2 -> if (f2.isNotBlank()) repo.saveVocabulary(
+                                    editingVocab?.copy(word = f1.trim(), meaning = f2.trim(), example = f3.trim())
+                                        ?: VocabularyEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), f3.trim(), "General", now)
+                                )
+                                3 -> repo.saveStudySession(
+                                    editingSession?.copy(title = f1.trim(), subject = f2.trim(), durationMinutes = f3.toIntOrNull()?.coerceAtLeast(1) ?: 30, notes = notes.trim())
+                                        ?: StudySessionEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), now, f3.toIntOrNull()?.coerceAtLeast(1) ?: 30, notes.trim())
+                                )
                             }
                         }
                         showAdd = false
+                        clearEditing()
                     }
                 }) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showAdd = false; clearEditing() }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }

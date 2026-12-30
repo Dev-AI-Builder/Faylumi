@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -59,6 +60,13 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
     val info by repo.observeSafetyInfo().collectAsStateWithLifecycle(initialValue = emptyList())
     var tab by remember { mutableIntStateOf(0) }
     var showAdd by remember { mutableStateOf(false) }
+    var editingContact by remember { mutableStateOf<SafetyContactEntity?>(null) }
+    var editingInfo by remember { mutableStateOf<SafetyInfoEntity?>(null) }
+
+    val clearEditing = {
+        editingContact = null
+        editingInfo = null
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -89,6 +97,9 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                                         Text("${c.phone} • ${c.relationship}", style = MaterialTheme.typography.bodyMedium)
                                         if (c.notes.isNotBlank()) Text(c.notes, style = MaterialTheme.typography.bodySmall)
                                     }
+                                    IconButton(onClick = { clearEditing(); editingContact = c; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteSafetyContact(c.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -107,6 +118,9 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                                         Text(itemInfo.title, style = MaterialTheme.typography.titleMedium)
                                         Text(itemInfo.body, style = MaterialTheme.typography.bodyMedium)
                                     }
+                                    IconButton(onClick = { clearEditing(); editingInfo = itemInfo; showAdd = true }) {
+                                        Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                                    }
                                     IconButton(onClick = { scope.launch { repo.deleteSafetyInfo(itemInfo.id) } }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
@@ -123,7 +137,7 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
             }
         }
         FloatingActionButton(
-            onClick = { showAdd = true },
+            onClick = { clearEditing(); showAdd = true },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
@@ -131,19 +145,23 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
     }
 
     if (showAdd) {
-        var f1 by remember { mutableStateOf("") }
-        var f2 by remember { mutableStateOf("") }
-        var f3 by remember { mutableStateOf("") }
-        var attachmentPath by remember { mutableStateOf<String?>(null) }
+        val isEditing = (tab == 0 && editingContact != null) || (tab == 1 && editingInfo != null)
+        val dialogKey = listOf(tab, editingContact?.id, editingInfo?.id)
+        var f1 by remember(dialogKey) { mutableStateOf(if (tab == 0) editingContact?.name ?: "" else editingInfo?.title ?: "") }
+        var f2 by remember(dialogKey) { mutableStateOf(if (tab == 0) editingContact?.phone ?: "" else editingInfo?.body ?: "") }
+        var f3 by remember(dialogKey) { mutableStateOf(editingContact?.relationship ?: "") }
+        var notes by remember(dialogKey) { mutableStateOf(editingContact?.notes ?: "") }
+        var attachmentPath by remember(dialogKey) { mutableStateOf(editingInfo?.attachmentPath) }
         AlertDialog(
-            onDismissRequest = { showAdd = false },
-            title = { Text(if (tab == 0) "Add contact" else "Add safety info / doc") },
+            onDismissRequest = { showAdd = false; clearEditing() },
+            title = { Text(if (tab == 0) { if (isEditing) "Edit contact" else "Add contact" } else { if (isEditing) "Edit safety info / doc" else "Add safety info / doc" }) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text(if (tab == 0) "Name *" else "Title *") }, singleLine = true)
                     OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(if (tab == 0) "Phone *" else "Instructions / details *") })
                     if (tab == 0) {
                         OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Relationship") }, singleLine = true)
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
                     } else {
                         AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach ID / insurance / PDF")
                     }
@@ -153,14 +171,21 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                 TextButton(onClick = {
                     if (f1.isNotBlank() && f2.isNotBlank()) {
                         scope.launch {
-                            if (tab == 0) repo.saveSafetyContact(SafetyContactEntity(UUID.randomUUID().toString(), f1.trim(), f3.trim(), f2.trim(), "", true))
-                            else repo.saveSafetyInfo(SafetyInfoEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), "INFO", false, attachmentPath, System.currentTimeMillis()))
+                            if (tab == 0) repo.saveSafetyContact(
+                                editingContact?.copy(name = f1.trim(), relationship = f3.trim(), phone = f2.trim(), notes = notes.trim())
+                                    ?: SafetyContactEntity(UUID.randomUUID().toString(), f1.trim(), f3.trim(), f2.trim(), notes.trim(), true)
+                            )
+                            else repo.saveSafetyInfo(
+                                editingInfo?.copy(title = f1.trim(), body = f2.trim(), attachmentPath = attachmentPath)
+                                    ?: SafetyInfoEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), "INFO", false, attachmentPath, System.currentTimeMillis())
+                            )
                         }
                         showAdd = false
+                        clearEditing()
                     }
                 }) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showAdd = false; clearEditing() }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }
