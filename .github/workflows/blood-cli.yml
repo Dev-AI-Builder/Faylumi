@@ -1,0 +1,64 @@
+name: Blood CLI (Experimental)
+
+on:
+  push:
+    tags: [ 'blood-cli-v*' ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to attach the compiled Blood binary to'
+        required: false
+        default: 'blood-cli-v0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-blood-cli:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Clang
+        run: sudo apt-get update && sudo apt-get install -y clang
+
+      - name: Download and verify Blood v0.0.27
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/blood-setup "$HOME/.blood"
+          cd /tmp/blood-setup
+          curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.27/blood-0.0.27-linux-x86_64.tar.gz
+          curl -fsSLO https://github.com/anomalyco/blood/releases/download/v0.0.27/SHA256SUMS.txt
+          grep 'blood-0.0.27-linux-x86_64.tar.gz' SHA256SUMS.txt | sha256sum -c -
+          tar -xzf blood-0.0.27-linux-x86_64.tar.gz -C "$HOME/.blood"
+          echo "$HOME/.blood" >> "$GITHUB_PATH"
+
+      - name: Check, test, lint, and build faylumi-blood
+        working-directory: experiments/faylumi-blood
+        run: |
+          blood --version
+          blood check
+          blood test
+          blood lint
+          mkdir -p dist
+          blood build -o dist/faylumi-blood-linux-x86_64
+          cd dist && sha256sum faylumi-blood-linux-x86_64 > faylumi-blood-SHA256SUMS.txt
+          ls -lh
+
+      - name: Upload Blood CLI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: faylumi-blood-linux-x86_64
+          path: experiments/faylumi-blood/dist/*
+          retention-days: 30
+
+      - name: Attach binary to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
+          prerelease: true
+          name: faylumi-blood ${{ github.event.inputs.release_tag || github.ref_name }} (Experimental Blood CLI)
+          files: experiments/faylumi-blood/dist/*
