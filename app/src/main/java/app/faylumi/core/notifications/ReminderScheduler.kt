@@ -79,7 +79,16 @@ object ReminderNotificationHelper {
             .setContentIntent(pendingIntent)
             .build()
 
-        NotificationManagerCompat.from(context).notify(reminderId.hashCode(), notification)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        try {
+            NotificationManagerCompat.from(context).notify(reminderId.hashCode(), notification)
+        } catch (_: SecurityException) {
+            // Permission revoked between check and notify; fail silently without crashing.
+        }
     }
 }
 

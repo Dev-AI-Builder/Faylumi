@@ -98,11 +98,19 @@ class FileStorageManager(private val context: Context) {
         withContext(Dispatchers.IO) {
             try {
                 val text = context.contentResolver.openInputStream(uri)?.use { input ->
-                    val bytes = input.readNBytes(maxBytes + 1)
-                    if (bytes.size > maxBytes) {
-                        return@withContext Result.failure(IllegalArgumentException("File exceeds maximum allowed size (10 MB)."))
+                    val buffer = ByteArray(8192)
+                    val out = java.io.ByteArrayOutputStream()
+                    var total = 0
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        total += read
+                        if (total > maxBytes) {
+                            return@withContext Result.failure(IllegalArgumentException("File exceeds maximum allowed size (10 MB)."))
+                        }
+                        out.write(buffer, 0, read)
                     }
-                    String(bytes, Charsets.UTF_8)
+                    out.toString(Charsets.UTF_8.name())
                 } ?: return@withContext Result.failure(IllegalStateException("Cannot read selected file."))
                 Result.success(text)
             } catch (e: Exception) {
