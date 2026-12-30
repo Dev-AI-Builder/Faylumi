@@ -1,49 +1,61 @@
 # Faylumi: Offline Life Toolkit
 
-<p>
-  <img src="docs/faylumi-icon.png" width="96" height="96" alt="Faylumi app icon" />
-</p>
+![Faylumi app icon](docs/faylumi-icon.png)
 
-*A little help for everyday life.*
+**Faylumi** is an open-source, offline-first, privacy-first Android application built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, and **WorkManager**. It helps people of all ages remember, organize, learn, manage, and accomplish everyday activities from one calm, accessible place—with **zero `INTERNET` permission**.
 
-Faylumi is an open-source, offline-first, privacy-first Android application built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, and **WorkManager**. It helps people of all generations remember, organize, learn, manage, and accomplish everyday activities from one calm, accessible app—with **zero `INTERNET` permission**.
+## Features
 
-## Implemented Features (`v1.1.0`)
+- **Adaptive Home Dashboard:** Live greeting and date, offline privacy badge, big colorful **2×2 quick-action icon tiles**, pinned Life Cards, today's tasks, upcoming reminders, routines, and an Everyday Tools icon grid.
+- **Life Cards:** Active/Archived tabs, keyword search, category filters, 9 starter templates, dynamic editor (title, description, date, cover color, category, checklist builder, sections builder, notes, photo/PDF attachments), detail view with progress bar, duplicate, pin, favorite, archive, and sanitized JSON share preview.
+- **Quick Capture:** Visual **3×2 icon picker** (*Note*, *Task*, *List*, *Remind*, *Idea*, *Card*) with automatic draft persistence in DataStore.
+- **Personal Knowledge Library:** *"What was that?"* local keyword search across English & Hindi notes and Life Cards, type filters, favorites, note CRUD, and file attachments.
+- **Organize:** Tasks, WorkManager Reminders (with notification channels, boot/time/timezone receiver, repeat rules, and API 33+ permission prompt), Routines step runner, and an offline Monthly Calendar.
+- **Google Drive Backup & Restore (Single File, No Clutter):** Pick one `faylumi-backup.json` file in Google Drive via Android's built-in file picker (persistable SAF URI, zero `INTERNET` permission). Faylumi overwrites that exact file in place and restores all 32 Room tables after a preview confirmation.
+- **Offline File & Photo Attachments:** Safe app-private storage + `FileProvider` with downsampled inline image previews across Life Cards, Household Items (plus quick-tap location chips), Warranties, Maintenance, Library Notes, Travel Plans, and Safety Docs.
+- **Pre-Built Starter Pack:** One-time editable and deletable starter Life Cards, Routines, Tasks, Shopping List, Maintenance tasks, EN–HI vocabulary, Flashcards, Quiz, and Home Emergency Checklist.
+- **Everyday Toolkit Modules:** Household, Personal Records (minor-unit money math), Learn & Practice, Travel Planning, Safety & Contacts, Voice Tools (TTS/STT checks & text fallback), Template Studio, and Family Space.
+- **Accessibility & Personalization:** Light/Dark/System themes (WCAG AA contrast-verified), Simple/Standard/Custom interface modes, English & Hindi built in offline, text size boost (`90%–140%`), 22+ custom vector icons, gentle transitions, and 48 dp touch targets.
 
-- **Adaptive Home Dashboard:** Live greeting & date, offline badge, Quick Capture card & FAB, pinned Life Cards, today's tasks, upcoming reminders, routine shortcuts, everyday tool shortcuts, customizable sections, density, and completed-task visibility.
-- **Life Cards:** Active/Archived tabs, keyword search, category filter chips, 9 editable starter templates, dynamic editor (title, description, date, cover color, category, checklist builder, sections builder, notes), detail view with checklist progress bar, pin/favorite/duplicate/archive/share preview, and delete confirmation.
-- **Quick Capture:** Note, Task, Checklist, Reminder, Idea, and Card Draft with automatic draft persistence in DataStore.
-- **Personal Knowledge Library:** *"What was that?"* local keyword search across notes & Life Cards, type filters, favorites, and note CRUD.
-- **Organize:** Tasks (priority & due dates), Reminders (WorkManager + notification channels + boot/time/timezone/update receiver + API 33+ permission rationale + repeat rules), Routines (step runner & reset), and an offline Monthly Calendar overview.
-- **Personalization & Accessibility:** Light / Dark / System theme (WCAG AA contrast-verified), Simple / Standard / Custom interface modes, English & Hindi built-in offline (`values/` + `values-hi/`), in-app text size boost (`90%–140%`), and 48 dp minimum touch targets.
-- **Google Drive Backup & Restore (Single File, No Clutter):** Pick one `faylumi-backup.json` file in Google Drive via Android's built-in file picker (persistable SAF URI, zero `INTERNET` permission). Faylumi overwrites that exact same file in place on updates and restores all 32 tables with a validation preview. Also supports one-off export/import and explicit "Delete all local data" reset.
-- **Everyday Toolkit Modules:**
-  - **Household:** Inventory, warranties, recurring maintenance, and multi-list shopping lists.
-  - **Personal Records:** Local expenses, income, monthly budgets (remaining math in minor integer units), and savings goals.
-  - **Learn & Practice:** Flashcards (study & shuffle), True/False quizzes with scoring, vocabulary glossary, and study sessions.
-  - **Travel Planning:** Trips, itineraries, reservation notes, and packing/document checklists.
-  - **Safety & Contacts:** Emergency/household contacts and user-written instructions with honest non-medical disclaimer.
-  - **Voice Tools:** Device Text-to-Speech, Speech-to-Text availability checks, optional microphone permission, and text fallback.
-  - **Template Studio:** Custom reusable templates and one-tap Life Card generation.
-  - **Family Space:** User-initiated Life Card JSON sharing & validated import preview (excludes private records and strips local file paths).
+## Installation
 
-## Compatibility
+### Download Android APK
+Grab the latest release from [GitHub Releases](https://github.com/Dev-AI-Builder/Faylumi/releases/latest) (Android 8.0+ / API 26–36):
+- **Signed Release APK** (`faylumi-v1.3.0-signed.apk`) — recommended for everyday use.
+- **Debug APK** (`faylumi-v1.3.0-debug.apk`) — for testing.
 
-- **Minimum SDK:** API 26 (Android 8.0)
-- **Target / Compile SDK:** API 36
-- **Application ID:** `app.faylumi.mobile`
+### Build from Source
+Prerequisites: JDK 17+, Gradle 8.11.1, and Android SDK (`compileSdk 36`).
 
-## Build & Download APK
-
-Compilation, unit tests, and Android Lint run automatically on **GitHub Actions** (`.github/workflows/android-ci.yml`).
-- Every push to `main` publishes the **`faylumi-debug-apk`** artifact under Actions.
-- Pushing a version tag (e.g. `v1.0.0`) publishes a **GitHub Release** with the APK attached.
-
-Local build command (JDK 17+, Gradle 8.11.1):
 ```bash
+git clone https://github.com/Dev-AI-Builder/Faylumi.git
+cd Faylumi
 gradle assembleDebug testDebugUnitTest lintDebug
 ```
 
+## Usage
+
+1. Open **Faylumi** — no sign-in, account, or internet connection required.
+2. Tap any colorful **Home** tile (*New Life Card*, *Quick Capture*, *Reminders*, or *Voice*) to get started immediately, or explore the pre-built starter cards and routines.
+3. Open **More → Backup & Data** once to create or link a single `faylumi-backup.json` file in **Google Drive** so your data stays portable across phones without clutter.
+4. Open **More → Settings** to switch themes (Light/Dark/System), **Simple / Standard / Custom** mode, **English / हिन्दी** language, and text size.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database Schema](docs/DATABASE.md)
+- [Privacy & Offline Policy](docs/PRIVACY.md)
+- [UI & Accessibility Guidelines](docs/UI_GUIDELINES.md)
+- [Testing Strategy](docs/TESTING.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Development Progress](docs/PROGRESS.md)
+- [Changelog](CHANGELOG.md)
+- [Security Policy](SECURITY.md)
+
+## Contributing
+
+Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or pull request.
+
 ## License
 
-MIT License — see [LICENSE](LICENSE).
+This project is licensed under the MIT License — see [LICENSE](LICENSE).

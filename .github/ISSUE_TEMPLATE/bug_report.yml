@@ -1,0 +1,44 @@
+name: Bug Report
+description: Report a crash, bug, or unexpected behavior in Faylumi.
+title: "[Bug]: "
+labels: [ "bug" ]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve Faylumi! Please share enough detail so we can reproduce the issue offline.
+  - type: input
+    id: version
+    attributes:
+      label: Faylumi Version
+      placeholder: e.g. v1.3.0 (signed or debug APK)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device & Android Version
+      placeholder: e.g. Android 14 (API 34), compact phone
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open...
+        2. Tap...
+        3. See error...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Quick Checks
+      options:
+        - label: Tested with internet turned off (offline mode)

@@ -1,0 +1,25 @@
+name: Feature Request
+description: Suggest a new offline-first feature or improvement for Faylumi.
+title: "[Feature]: "
+labels: [ "enhancement" ]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Everyday Problem It Solves
+      description: Who would this help and why?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Keep it offline-first, simple, and accessible for everyone.
+    validations:
+      required: true
+  - type: checkboxes
+    id: offline
+    attributes:
+      label: Offline & Privacy Alignment
+      options:
+        - label: This feature can work without internet, ads, or mandatory accounts.
