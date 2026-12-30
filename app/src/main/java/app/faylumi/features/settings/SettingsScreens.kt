@@ -293,8 +293,17 @@ fun DataManagementScreen(
 
                     // Single-file Google Drive / Portable Backup card (zero clutter, zero INTERNET permission!)
                     FaylumiCard {
-                        Text("Google Drive Backup & Restore (Single File)", style = MaterialTheme.typography.titleMedium)
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            app.faylumi.design.components.FaylumiIconBadge(
+                                iconRes = R.drawable.ic_cloud_save,
+                                backgroundColor = app.faylumi.design.theme.FaylumiTeal,
+                                size = 40.dp,
+                                iconSize = 22.dp
+                            )
+                            Spacer(modifier = Modifier.padding(horizontal = 6.dp))
+                            Text("Google Drive Backup & Restore", style = MaterialTheme.typography.titleMedium)
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             "Pick Google Drive once in Android's file picker to store one single file (faylumi-backup.json). Faylumi remembers that exact file and overwrites it in place so your Drive never gets cluttered with duplicates. On another phone, link the same file to restore everything.",
                             style = MaterialTheme.typography.bodySmall,
@@ -324,14 +333,28 @@ fun DataManagementScreen(
                                     writeBackupToUri(android.net.Uri.parse(prefs.linkedBackupUri), persistAndRemember = false)
                                 },
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text("Update backup in Drive now") }
+                            ) {
+                                androidx.compose.material3.Icon(
+                                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_cloud_save),
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
+                                Text("Update backup in Drive now")
+                            }
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(
                                 onClick = {
                                     readAndPreviewBackup(android.net.Uri.parse(prefs.linkedBackupUri), persistAndRemember = false)
                                 },
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text("Restore from linked Drive file") }
+                            ) {
+                                androidx.compose.material3.Icon(
+                                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_cloud_restore),
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
+                                Text("Restore from linked Drive file")
+                            }
                             Spacer(modifier = Modifier.height(6.dp))
                             TextButton(
                                 onClick = {
@@ -345,12 +368,26 @@ fun DataManagementScreen(
                             Button(
                                 onClick = { createDriveFileLauncher.launch("faylumi-backup.json") },
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text("Create single backup file in Drive") }
+                            ) {
+                                androidx.compose.material3.Icon(
+                                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_cloud_save),
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
+                                Text("Create single backup file in Drive")
+                            }
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(
                                 onClick = { linkDriveFileLauncher.launch(arrayOf("application/json", "text/plain")) },
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text("Link existing Drive backup file") }
+                            ) {
+                                androidx.compose.material3.Icon(
+                                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_cloud_restore),
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
+                                Text("Link existing Drive backup file")
+                            }
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(

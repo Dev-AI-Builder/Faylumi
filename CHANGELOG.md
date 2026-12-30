@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — 2026-12-30
+- Added **22 custom Material vector icons** (`res/drawable/ic_*.xml`) with zero extra APK bloat.
+- Added colorful rounded **icon badges** and **big visual 2×2 / 3×2 action tiles** on Home, More, and Quick Capture so anyone—even with minimal reading experience—can recognize and tap tools immediately.
+- Added **custom icons on bottom navigation/rail/drawer**, **Organize tabs**, **Voice Speak/Dictate buttons**, and **Google Drive Backup/Restore buttons**.
+- Added **gentle fade + slide screen transitions** and smooth card spring animations (`animateContentSize`).
+- Enhanced Simple Mode with even larger (`56 dp`) icon badges and calmer visual hierarchy.
+
 ## 1.1.0 — 2026-12-30
 - Added **clutter-free single-file Google Drive backup & restore** using persistable Android Storage Access Framework URIs (updates ONE `faylumi-backup.json` file in place with zero duplicate Drive clutter and zero `INTERNET` permission).
 - Extended JSON backup & restore to cover **all 32 Room tables** (including Household, Personal Records, Learning, Travel, Safety, and Custom Templates) with v1 backward compatibility.

@@ -1,6 +1,5 @@
 package app.faylumi.features.capture
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -35,9 +33,14 @@ import app.faylumi.data.database.entities.NoteEntity
 import app.faylumi.data.database.entities.ReminderEntity
 import app.faylumi.data.database.entities.TaskEntity
 import app.faylumi.data.preferences.CaptureDraft
+import app.faylumi.design.components.FaylumiActionTile
 import app.faylumi.design.components.FaylumiPageContainer
 import app.faylumi.design.components.FaylumiSubTopBar
 import app.faylumi.design.theme.FaylumiDimens
+import app.faylumi.design.theme.FaylumiLavender
+import app.faylumi.design.theme.FaylumiPeach
+import app.faylumi.design.theme.FaylumiTeal
+import app.faylumi.design.theme.FaylumiYellow
 import app.faylumi.domain.usecase.FaylumiLogic
 import app.faylumi.domain.usecase.ValidationResult
 import kotlinx.coroutines.flow.first
@@ -45,7 +48,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
-private val CaptureTypes = listOf("NOTE", "TASK", "CHECKLIST", "REMINDER", "IDEA", "CARD_DRAFT")
+private data class CaptureOption(val key: String, val label: String, val iconRes: Int, val color: androidx.compose.ui.graphics.Color)
 
 @Composable
 fun QuickCaptureScreen(
@@ -56,6 +59,15 @@ fun QuickCaptureScreen(
     val scope = rememberCoroutineScope()
     val repo = container.repository
     val prefsRepo = container.preferencesRepository
+
+    val options = listOf(
+        CaptureOption("NOTE", "Note", R.drawable.ic_note, FaylumiPeach),
+        CaptureOption("TASK", "Task", R.drawable.ic_checklist, FaylumiTeal),
+        CaptureOption("CHECKLIST", "List", R.drawable.ic_card, FaylumiYellow),
+        CaptureOption("REMINDER", "Remind", R.drawable.ic_bell, FaylumiLavender),
+        CaptureOption("IDEA", "Idea", R.drawable.ic_lightbulb, FaylumiYellow),
+        CaptureOption("CARD_DRAFT", "Card", R.drawable.ic_grid, FaylumiTeal)
+    )
 
     var captureType by remember { mutableStateOf("NOTE") }
     var title by remember { mutableStateOf("") }
@@ -83,24 +95,30 @@ fun QuickCaptureScreen(
                 .padding(bottom = 32.dp)
         ) {
             FaylumiPageContainer {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         stringResource(R.string.capture_draft_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CaptureTypes.forEach { type ->
-                            FilterChip(
-                                selected = captureType == type,
-                                onClick = { captureType = type },
-                                label = { Text(type.replace('_', ' ')) }
-                            )
+
+                    // Easy 3x2 visual icon picker
+                    options.chunked(3).forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            rowItems.forEach { opt ->
+                                val selected = captureType == opt.key
+                                FaylumiActionTile(
+                                    title = opt.label,
+                                    iconRes = opt.iconRes,
+                                    badgeColor = if (selected) opt.color else MaterialTheme.colorScheme.surfaceVariant,
+                                    badgeSize = 42.dp,
+                                    onClick = { captureType = opt.key },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
 
@@ -114,9 +132,7 @@ fun QuickCaptureScreen(
                     OutlinedTextField(
                         value = body,
                         onValueChange = { body = it },
-                        label = {
-                            Text(if (captureType == "CHECKLIST") "Items (one per line)" else "Details")
-                        },
+                        label = { Text(if (captureType == "CHECKLIST") "Items (one per line)" else "Details") },
                         minLines = 4,
                         modifier = Modifier.fillMaxWidth()
                     )

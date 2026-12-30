@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,10 +25,29 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.faylumi.R
 import app.faylumi.design.theme.FaylumiDimens
+
+@Composable
+private fun DestinationIcon(destination: FaylumiDestination) {
+    val iconMod = Modifier.size(24.dp)
+    if (destination.drawableRes != null) {
+        Icon(
+            painter = painterResource(destination.drawableRes),
+            contentDescription = null,
+            modifier = iconMod
+        )
+    } else if (destination.vectorIcon != null) {
+        Icon(
+            imageVector = destination.vectorIcon,
+            contentDescription = null,
+            modifier = iconMod
+        )
+    }
+}
 
 @Composable
 fun FaylumiAdaptiveScaffold(
@@ -49,21 +70,13 @@ fun FaylumiAdaptiveScaffold(
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(
-                                horizontal = 20.dp,
-                                vertical = 24.dp
-                            )
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp)
                         )
                         destinations.forEach { destination ->
                             val selected = currentRoute == destination.route
                             NavigationDrawerItem(
                                 label = { Text(stringResource(destination.labelRes)) },
-                                icon = {
-                                    Icon(
-                                        imageVector = destination.icon,
-                                        contentDescription = null
-                                    )
-                                },
+                                icon = { DestinationIcon(destination) },
                                 selected = selected,
                                 onClick = { onNavigate(destination) },
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
@@ -95,18 +108,13 @@ fun FaylumiAdaptiveScaffold(
                         containerColor = MaterialTheme.colorScheme.surface,
                         modifier = Modifier.fillMaxHeight()
                     ) {
-                        Spacer(modifier = Modifier.padding(top = FaylumiDimens.SmallSpacing))
+                        Spacer(modifier = Modifier.height(FaylumiDimens.SmallSpacing))
                         destinations.forEach { destination ->
                             val selected = currentRoute == destination.route
                             NavigationRailItem(
                                 selected = selected,
                                 onClick = { onNavigate(destination) },
-                                icon = {
-                                    Icon(
-                                        imageVector = destination.icon,
-                                        contentDescription = null
-                                    )
-                                },
+                                icon = { DestinationIcon(destination) },
                                 label = { Text(stringResource(destination.labelRes)) }
                             )
                         }
@@ -129,12 +137,7 @@ fun FaylumiAdaptiveScaffold(
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = { onNavigate(destination) },
-                                icon = {
-                                    Icon(
-                                        imageVector = destination.icon,
-                                        contentDescription = null
-                                    )
-                                },
+                                icon = { DestinationIcon(destination) },
                                 label = {
                                     Text(
                                         text = stringResource(destination.labelRes),

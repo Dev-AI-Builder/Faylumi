@@ -119,10 +119,30 @@ fun OrganizeScreen(
                     Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.nav_organize), style = MaterialTheme.typography.headlineMedium)
                         ScrollableTabRow(selectedTabIndex = tabIndex, edgePadding = 0.dp) {
-                            Tab(selected = tabIndex == 0, onClick = { tabIndex = 0 }, text = { Text(stringResource(R.string.organize_tab_tasks)) })
-                            Tab(selected = tabIndex == 1, onClick = { tabIndex = 1 }, text = { Text(stringResource(R.string.organize_tab_reminders)) })
-                            Tab(selected = tabIndex == 2, onClick = { tabIndex = 2 }, text = { Text(stringResource(R.string.organize_tab_routines)) })
-                            Tab(selected = tabIndex == 3, onClick = { tabIndex = 3 }, text = { Text(stringResource(R.string.organize_tab_calendar)) })
+                            Tab(
+                                selected = tabIndex == 0,
+                                onClick = { tabIndex = 0 },
+                                text = { Text(stringResource(R.string.organize_tab_tasks)) },
+                                icon = { Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_checklist), contentDescription = null) }
+                            )
+                            Tab(
+                                selected = tabIndex == 1,
+                                onClick = { tabIndex = 1 },
+                                text = { Text(stringResource(R.string.organize_tab_reminders)) },
+                                icon = { Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_bell), contentDescription = null) }
+                            )
+                            Tab(
+                                selected = tabIndex == 2,
+                                onClick = { tabIndex = 2 },
+                                text = { Text(stringResource(R.string.organize_tab_routines)) },
+                                icon = { Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_repeat), contentDescription = null) }
+                            )
+                            Tab(
+                                selected = tabIndex == 3,
+                                onClick = { tabIndex = 3 },
+                                text = { Text(stringResource(R.string.organize_tab_calendar)) },
+                                icon = { Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_calendar), contentDescription = null) }
+                            )
                         }
                     }
                 }

@@ -1,47 +1,46 @@
 package app.faylumi.core.navigation
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.faylumi.R
 
 /**
- * Top-level navigation destinations matching Part 2 §8.
+ * Top-level navigation destinations with unmistakable custom icons.
  */
 enum class FaylumiDestination(
     val route: String,
     @StringRes val labelRes: Int,
-    val icon: ImageVector
+    val vectorIcon: ImageVector? = null,
+    @DrawableRes val drawableRes: Int? = null
 ) {
     HOME(
         route = "home",
         labelRes = R.string.nav_home,
-        icon = Icons.Rounded.Home
+        vectorIcon = Icons.Rounded.Home
     ),
     LIFE_CARDS(
         route = "lifecards",
         labelRes = R.string.nav_life_cards,
-        icon = Icons.Rounded.Star
+        drawableRes = R.drawable.ic_card
     ),
     ORGANIZE(
         route = "organize",
         labelRes = R.string.nav_organize,
-        icon = Icons.Rounded.DateRange
+        drawableRes = R.drawable.ic_calendar
     ),
     LIBRARY(
         route = "library",
         labelRes = R.string.nav_library,
-        icon = Icons.Rounded.Search
+        vectorIcon = Icons.Rounded.Search
     ),
     MORE(
         route = "more",
         labelRes = R.string.nav_more,
-        icon = Icons.Rounded.Menu
+        drawableRes = R.drawable.ic_grid
     );
 
     companion object {

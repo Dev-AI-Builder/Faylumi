@@ -1,16 +1,17 @@
 package app.faylumi.features.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -18,7 +19,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -32,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,19 +45,24 @@ import app.faylumi.data.preferences.DashboardDensity
 import app.faylumi.data.preferences.DashboardSection
 import app.faylumi.data.preferences.InterfaceMode
 import app.faylumi.data.preferences.UserPreferences
+import app.faylumi.design.components.FaylumiActionTile
 import app.faylumi.design.components.FaylumiCard
 import app.faylumi.design.components.FaylumiEmptyState
+import app.faylumi.design.components.FaylumiIconBadge
 import app.faylumi.design.components.FaylumiPageContainer
 import app.faylumi.design.components.parseHexColor
 import app.faylumi.design.theme.FaylumiDimens
+import app.faylumi.design.theme.FaylumiLavender
+import app.faylumi.design.theme.FaylumiPeach
+import app.faylumi.design.theme.FaylumiTeal
 import app.faylumi.design.theme.FaylumiTextDark
+import app.faylumi.design.theme.FaylumiYellow
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Date
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     container: AppContainer,
@@ -87,14 +94,17 @@ fun HomeScreen(
     val dateLabel = remember { DateGreeting.formatFullDate(LocalDate.now()) }
     val todayIso = remember { LocalDate.now().toString() }
 
-    val spacing = if (prefs.dashboardDensity == DashboardDensity.COMPACT) 12.dp else FaylumiDimens.SectionSpacing
     val isSimple = prefs.interfaceMode == InterfaceMode.SIMPLE
+    val spacing = if (prefs.dashboardDensity == DashboardDensity.COMPACT) 12.dp else 18.dp
+    val badgeSize = if (isSimple) 56.dp else 48.dp
+
     val showSection: (DashboardSection) -> Boolean = { section ->
         when {
             isSimple -> section in setOf(
                 DashboardSection.QUICK_CAPTURE,
                 DashboardSection.PINNED_CARDS,
-                DashboardSection.TODAY_TASKS
+                DashboardSection.TODAY_TASKS,
+                DashboardSection.RECENT_TOOLS
             )
             else -> prefs.visibleSections.contains(section.key)
         }
@@ -109,7 +119,7 @@ fun HomeScreen(
     }
     val hasAnyContent = activeCards.isNotEmpty() || allTasks.isNotEmpty() || reminders.isNotEmpty() || routines.isNotEmpty()
 
-    androidx.compose.foundation.layout.Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -155,65 +165,117 @@ fun HomeScreen(
                         }
                     }
 
+                    // Offline lock badge
                     Surface(
                         shape = MaterialTheme.shapes.small,
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
-                        Text(
-                            text = stringResource(R.string.home_offline_badge),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_lock_offline),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.home_offline_badge),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+
+                    // Visual 2x2 Big-Button Quick Actions (easy to understand with icons + colors!)
+                    if (showSection(DashboardSection.QUICK_CAPTURE)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                FaylumiActionTile(
+                                    title = stringResource(R.string.lifecards_new),
+                                    iconRes = R.drawable.ic_card,
+                                    badgeColor = FaylumiTeal,
+                                    badgeSize = badgeSize,
+                                    onClick = onOpenNewCard,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                FaylumiActionTile(
+                                    title = stringResource(R.string.home_section_quick_capture),
+                                    iconRes = R.drawable.ic_note,
+                                    badgeColor = FaylumiPeach,
+                                    badgeSize = badgeSize,
+                                    onClick = onOpenQuickCapture,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                FaylumiActionTile(
+                                    title = stringResource(R.string.organize_tab_reminders),
+                                    iconRes = R.drawable.ic_bell,
+                                    badgeColor = FaylumiYellow,
+                                    badgeSize = badgeSize,
+                                    onClick = onOpenOrganize,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                FaylumiActionTile(
+                                    title = stringResource(R.string.module_voice),
+                                    iconRes = R.drawable.ic_mic,
+                                    badgeColor = FaylumiLavender,
+                                    badgeSize = badgeSize,
+                                    onClick = { onOpenModule("voice") },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
                     }
 
                     if (!hasAnyContent) {
                         FaylumiEmptyState(
                             title = stringResource(R.string.home_empty_title),
-                            body = stringResource(R.string.home_empty_body),
-                            actionLabel = stringResource(R.string.lifecards_new),
-                            onAction = onOpenNewCard
+                            body = stringResource(R.string.home_empty_body)
                         )
-                    }
-
-                    if (showSection(DashboardSection.QUICK_CAPTURE)) {
-                        FaylumiCard(onClick = onOpenQuickCapture) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.home_section_quick_capture), style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        "Note, task, idea, bookmark, or Life Card draft",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Button(onClick = onOpenQuickCapture) {
-                                    Icon(Icons.Rounded.Add, contentDescription = null)
-                                    Spacer(modifier = Modifier.padding(2.dp))
-                                    Text(stringResource(R.string.action_add))
-                                }
-                            }
-                        }
                     }
 
                     if (showSection(DashboardSection.PINNED_CARDS) && pinnedCards.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.home_section_pinned_cards), style = MaterialTheme.typography.titleMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_pin),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.home_section_pinned_cards), style = MaterialTheme.typography.titleMedium)
+                            }
                             pinnedCards.take(4).forEach { card ->
                                 FaylumiCard(
                                     containerColor = parseHexColor(card.coverColorHex),
                                     onClick = { onOpenCard(card.id) }
                                 ) {
-                                    val textColor = if (card.coverColorHex.equals("#2D7A6D", true)) {
-                                        androidx.compose.ui.graphics.Color.White
-                                    } else FaylumiTextDark
-                                    Text(card.title, style = MaterialTheme.typography.titleMedium, color = textColor)
-                                    if (card.description.isNotBlank()) {
-                                        Text(card.description, style = MaterialTheme.typography.bodySmall, color = textColor.copy(alpha = 0.85f), maxLines = 2)
+                                    val textColor = if (card.coverColorHex.equals("#2D7A6D", true)) Color.White else FaylumiTextDark
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_card),
+                                            contentDescription = null,
+                                            tint = textColor,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(card.title, style = MaterialTheme.typography.titleMedium, color = textColor)
+                                            if (card.description.isNotBlank()) {
+                                                Text(card.description, style = MaterialTheme.typography.bodySmall, color = textColor.copy(alpha = 0.85f), maxLines = 2)
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -227,7 +289,16 @@ fun HomeScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(stringResource(R.string.home_section_today_tasks), style = MaterialTheme.typography.titleMedium)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_checklist),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(R.string.home_section_today_tasks), style = MaterialTheme.typography.titleMedium)
+                                }
                                 AssistChip(onClick = onOpenOrganize, label = { Text("See all") })
                             }
                             FaylumiCard {
@@ -254,16 +325,36 @@ fun HomeScreen(
 
                     if (showSection(DashboardSection.UPCOMING_REMINDERS) && upcomingReminders.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.home_section_upcoming_reminders), style = MaterialTheme.typography.titleMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_bell),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.home_section_upcoming_reminders), style = MaterialTheme.typography.titleMedium)
+                            }
                             upcomingReminders.forEach { rem ->
                                 FaylumiCard(onClick = onOpenOrganize) {
-                                    Text(rem.title, style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-                                            .format(Date(rem.triggerAtEpochMs)),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        FaylumiIconBadge(
+                                            iconRes = R.drawable.ic_bell,
+                                            backgroundColor = FaylumiYellow,
+                                            size = 40.dp,
+                                            iconSize = 20.dp
+                                        )
+                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(rem.title, style = MaterialTheme.typography.titleMedium)
+                                            Text(
+                                                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                                                    .format(Date(rem.triggerAtEpochMs)),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -271,31 +362,60 @@ fun HomeScreen(
 
                     if (showSection(DashboardSection.ROUTINES) && routines.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.home_section_routines), style = MaterialTheme.typography.titleMedium)
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                routines.take(6).forEach { r ->
-                                    AssistChip(onClick = onOpenOrganize, label = { Text(r.title) })
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_repeat),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.home_section_routines), style = MaterialTheme.typography.titleMedium)
+                            }
+                            routines.take(3).forEach { r ->
+                                FaylumiCard(onClick = onOpenOrganize) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        FaylumiIconBadge(
+                                            iconRes = R.drawable.ic_repeat,
+                                            backgroundColor = FaylumiTeal,
+                                            size = 38.dp,
+                                            iconSize = 20.dp
+                                        )
+                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Text(r.title, style = MaterialTheme.typography.titleMedium)
+                                    }
                                 }
                             }
                         }
                     }
 
                     if (showSection(DashboardSection.RECENT_TOOLS)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(stringResource(R.string.home_section_recent_tools), style = MaterialTheme.typography.titleMedium)
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                AssistChip(onClick = { onOpenModule("household") }, label = { Text(stringResource(R.string.module_household)) })
-                                AssistChip(onClick = { onOpenModule("records") }, label = { Text(stringResource(R.string.module_records)) })
-                                AssistChip(onClick = { onOpenModule("learn") }, label = { Text(stringResource(R.string.module_learn)) })
-                                AssistChip(onClick = { onOpenModule("travel") }, label = { Text(stringResource(R.string.module_travel)) })
-                                AssistChip(onClick = { onOpenModule("safety") }, label = { Text(stringResource(R.string.module_safety)) })
-                                AssistChip(onClick = { onOpenModule("templates") }, label = { Text(stringResource(R.string.module_templates)) })
+                            val quickTools = listOf(
+                                Triple("household", R.string.module_household, R.drawable.ic_home_tool to FaylumiPeach),
+                                Triple("records", R.string.module_records, R.drawable.ic_wallet to FaylumiYellow),
+                                Triple("learn", R.string.module_learn, R.drawable.ic_book to FaylumiLavender),
+                                Triple("travel", R.string.module_travel, R.drawable.ic_bag to FaylumiTeal),
+                                Triple("safety", R.string.module_safety, R.drawable.ic_shield to FaylumiPeach),
+                                Triple("templates", R.string.module_templates, R.drawable.ic_grid to FaylumiYellow)
+                            )
+                            quickTools.chunked(2).forEach { pair ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    pair.forEach { (key, labelRes, iconAndColor) ->
+                                        FaylumiActionTile(
+                                            title = stringResource(labelRes),
+                                            iconRes = iconAndColor.first,
+                                            badgeColor = iconAndColor.second,
+                                            badgeSize = 44.dp,
+                                            onClick = { onOpenModule(key) },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

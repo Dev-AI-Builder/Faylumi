@@ -1,5 +1,10 @@
 package app.faylumi.core.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -69,7 +74,11 @@ fun FaylumiApp(
         NavHost(
             navController = navController,
             startDestination = FaylumiDestination.HOME.route,
-            modifier = contentModifier
+            modifier = contentModifier,
+            enterTransition = { fadeIn(animationSpec = tween(200)) + slideInHorizontally(animationSpec = tween(200)) { it / 18 } },
+            exitTransition = { fadeOut(animationSpec = tween(160)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(200)) },
+            popExitTransition = { fadeOut(animationSpec = tween(160)) + slideOutHorizontally(animationSpec = tween(180)) { it / 18 } }
         ) {
             composable(FaylumiDestination.HOME.route) {
                 HomeScreen(

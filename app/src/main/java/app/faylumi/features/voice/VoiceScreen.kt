@@ -123,7 +123,14 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
                                 }
                             },
                             modifier = Modifier.weight(1f)
-                        ) { Text("Read aloud") }
+                        ) {
+                            androidx.compose.material3.Icon(
+                                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_speaker),
+                                contentDescription = null,
+                                modifier = Modifier.padding(end = 6.dp)
+                            )
+                            Text("Read aloud")
+                        }
                         OutlinedButton(
                             onClick = {
                                 if (!speechAvailable) {
@@ -140,7 +147,14 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
                                 }
                             },
                             modifier = Modifier.weight(1f)
-                        ) { Text("Dictate") }
+                        ) {
+                            androidx.compose.material3.Icon(
+                                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_mic),
+                                contentDescription = null,
+                                modifier = Modifier.padding(end = 6.dp)
+                            )
+                            Text("Dictate")
+                        }
                     }
 
                     OutlinedButton(
