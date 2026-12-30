@@ -16,45 +16,125 @@
     <string name="greeting_afternoon">नमस्कार</string>
     <string name="greeting_evening">शुभ संध्या</string>
 
-    <!-- Common actions & accessibility -->
+    <!-- Common actions -->
     <string name="action_search">खोजें</string>
     <string name="action_settings">सेटिंग्स</string>
     <string name="action_back">वापस</string>
     <string name="action_retry">फिर से कोशिश करें</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_add">जोड़ें</string>
+    <string name="action_edit">संपादित करें</string>
+    <string name="action_delete">हटाएँ</string>
+    <string name="action_duplicate">प्रतिलिपि बनाएँ</string>
+    <string name="action_share">साझा करें</string>
+    <string name="action_archive">संग्रह करें</string>
+    <string name="action_unarchive">पुनर्स्थापित करें</string>
+    <string name="action_favorite">पसंदीदा</string>
+    <string name="action_pin">पिन करें</string>
+    <string name="action_reset">रीसेट करें</string>
+    <string name="action_export">JSON निर्यात</string>
+    <string name="action_import">JSON आयात</string>
+    <string name="action_clear_all">सभी स्थानीय डेटा हटाएँ</string>
+    <string name="action_close">बंद करें</string>
+
+    <!-- Common states -->
     <string name="loading_default">लोड हो रहा है…</string>
     <string name="error_generic_title">कुछ गलत हो गया</string>
     <string name="error_generic_message">कृपया थोड़ी देर बाद फिर प्रयास करें।</string>
+    <string name="confirm_delete_title">हटाने की पुष्टि करें</string>
+    <string name="confirm_delete_body">क्या आप \"%1$s\" को स्थायी रूप से हटाना चाहते हैं?</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_reminders">फ़ायलुमी रिमाइंडर</string>
+    <string name="notification_channel_reminders_desc">फ़ायलुमी में आपके द्वारा निर्धारित स्थानीय ऑफ़लाइन रिमाइंडर।</string>
 
     <!-- Home Dashboard -->
     <string name="home_empty_title">आपका दिन यहाँ से शुरू होता है।</string>
-    <string name="home_empty_body">अपना पहला लाइफ़ कार्ड बनाएँ या कोई रिमाइंडर जोड़ें।</string>
+    <string name="home_empty_body">अपना पहला लाइफ़ कार्ड बनाएँ, कोई नोट लिखें या रिमाइंडर जोड़ें।</string>
     <string name="home_section_quick_capture">त्वरित नोट</string>
     <string name="home_section_pinned_cards">पिन किए गए लाइफ़ कार्ड्स</string>
     <string name="home_section_today_tasks">आज के कार्य</string>
     <string name="home_section_upcoming_reminders">आने वाले रिमाइंडर</string>
+    <string name="home_section_routines">रूटीन शॉर्टकट</string>
+    <string name="home_section_recent_tools">रोज़मर्रा के उपकरण</string>
     <string name="home_offline_badge">ऑफ़लाइन-फ़र्स्ट • इस डिवाइस पर सहेजा गया</string>
-    <string name="home_foundation_note">स्थानीय डेटाबेस और लाइफ़ कार्ड एडिटर चरण 2–3 में जोड़े जाएँगे।</string>
 
-    <!-- Shell screens -->
+    <!-- Life Cards -->
     <string name="lifecards_empty_title">अभी कोई लाइफ़ कार्ड नहीं है</string>
-    <string name="lifecards_empty_body">चरण 2–3 में स्थानीय संग्रहण जुड़ने के बाद आपके गाइड, रूटीन और चेकलिस्ट यहाँ दिखाई देंगे।</string>
+    <string name="lifecards_empty_body">चेकलिस्ट, रूटीन, रेसिपी या गाइड बनाने के लिए + दबाएँ या किसी टेम्पलेट से शुरू करें।</string>
+    <string name="lifecards_new">नया लाइफ़ कार्ड</string>
+    <string name="lifecards_edit">लाइफ़ कार्ड संपादित करें</string>
+    <string name="lifecards_templates">प्रारंभिक टेम्पलेट</string>
+    <string name="lifecards_active">सक्रिय</string>
+    <string name="lifecards_archived">संग्रहीत</string>
 
+    <!-- Quick Capture -->
+    <string name="capture_title">त्वरित नोट</string>
+    <string name="capture_saved">फ़ायलुमी में स्थानीय रूप से सहेजा गया।</string>
+    <string name="capture_draft_note">ड्राफ्ट इस डिवाइस पर स्वतः सहेजा जाता है।</string>
+
+    <!-- Organize -->
+    <string name="organize_tab_tasks">कार्य</string>
+    <string name="organize_tab_reminders">रिमाइंडर</string>
+    <string name="organize_tab_routines">रूटीन</string>
+    <string name="organize_tab_calendar">कैलेंडर</string>
     <string name="organize_empty_title">अभी कुछ निर्धारित नहीं है</string>
-    <string name="organize_empty_body">कार्य, रिमाइंडर, रूटीन और ऑफ़लाइन कैलेंडर यहाँ दिखाई देंगे।</string>
+    <string name="organize_empty_body">व्यवस्थित रहने के लिए कोई कार्य, रिमाइंडर या रूटीन जोड़ें।</string>
+    <string name="reminder_permission_note">स्थानीय रिमाइंडर अलर्ट पाने के लिए सूचना अनुमति दें। बैटरी बचाने हेतु समय थोड़ा बदल सकता है।</string>
 
+    <!-- Library -->
+    <string name="library_search_hint">वह क्या था? नोट्स और कार्ड्स खोजें…</string>
     <string name="library_empty_title">आपकी लाइब्रेरी खाली है</string>
-    <string name="library_empty_body">सहेजे गए नोट्स, विचार, बुकमार्क और खोज यहाँ उपलब्ध होंगे।</string>
+    <string name="library_empty_body">नोट्स, विचार, बुकमार्क, दस्तावेज़ संदर्भ और लाइफ़ कार्ड्स यहाँ दिखाई देंगे।</string>
 
-    <string name="more_section_app">ऐप</string>
-    <string name="more_about_title">फ़ायलुमी के बारे में</string>
-    <string name="more_about_subtitle">संस्करण %1$s • MIT लाइसेंस</string>
+    <!-- More & Modules -->
+    <string name="more_section_tools">रोज़मर्रा के उपकरण</string>
+    <string name="more_section_app">ऐप और सेटिंग्स</string>
+    <string name="module_household">घर प्रबंधन</string>
+    <string name="module_household_desc">सामान सूची, वारंटी, रखरखाव, खरीदारी सूची</string>
+    <string name="module_records">व्यक्तिगत रिकॉर्ड</string>
+    <string name="module_records_desc">खर्च, आय, बजट, बचत लक्ष्य</string>
+    <string name="module_learn">सीखें और अभ्यास</string>
+    <string name="module_learn_desc">फ़्लैशकार्ड, क्विज़, शब्दावली, अध्ययन सत्र</string>
+    <string name="module_voice">वॉइस उपकरण</string>
+    <string name="module_voice_desc">बोलकर लिखें, पढ़कर सुनें और उपलब्धता जाँचें</string>
+    <string name="module_family">परिवार स्पेस</string>
+    <string name="module_family_desc">लाइफ़ कार्ड साझा करें और सत्यापित आयात करें</string>
+    <string name="module_travel">यात्रा योजना</string>
+    <string name="module_travel_desc">पैकिंग सूची, यात्रा नोट्स और चेकलिस्ट</string>
+    <string name="module_safety">सुरक्षा और संपर्क</string>
+    <string name="module_safety_desc">आपातकालीन संपर्क, निर्देश और चेकलिस्ट</string>
+    <string name="module_templates">टेम्पलेट स्टूडियो</string>
+    <string name="module_templates_desc">पुनः प्रयोज्य टेम्पलेट बनाएँ और लाइफ़ कार्ड बनाएँ</string>
+
+    <!-- Settings / Appearance / Privacy / About -->
+    <string name="more_appearance_title">रूप-रंग</string>
+    <string name="more_appearance_subtitle">लाइट, डार्क या सिस्टम थीम चुनें।</string>
+    <string name="more_mode_title">इंटरफ़ेस मोड</string>
+    <string name="more_mode_subtitle">सरल मोड कम विकल्प दिखाता है; सामान्य सभी टूल दिखाता है; कस्टम डैशबोर्ड चुनने देता है।</string>
+    <string name="more_language_title">भाषा</string>
+    <string name="more_language_subtitle">अंग्रेज़ी और हिन्दी ऑफ़लाइन उपलब्ध हैं।</string>
+    <string name="more_text_size_title">टेक्स्ट का आकार</string>
+    <string name="more_data_title">बैकअप और डेटा</string>
     <string name="more_privacy_title">गोपनीयता और ऑफ़लाइन वादा</string>
     <string name="more_privacy_subtitle">कोई इंटरनेट अनुमति नहीं, कोई विज्ञापन नहीं, कोई स्वचालित अपलोड नहीं।</string>
-    <string name="more_appearance_title">रूप-रंग</string>
-    <string name="more_appearance_subtitle">आपके सिस्टम थीम (लाइट या डार्क) का पालन करता है।</string>
+    <string name="more_about_title">फ़ायलुमी के बारे में</string>
+    <string name="more_about_subtitle">संस्करण %1$s • MIT लाइसेंस</string>
 
-    <!-- Settings / Appearance preview in Phase 1 -->
     <string name="theme_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="theme_light">लाइट</string>
     <string name="theme_dark">डार्क</string>
+    <string name="mode_simple">सरल</string>
+    <string name="mode_standard">सामान्य</string>
+    <string name="mode_custom">कस्टम</string>
+    <string name="lang_system">सिस्टम</string>
+    <string name="lang_en">English</string>
+    <string name="lang_hi">हिन्दी</string>
+
+    <string name="privacy_body">फ़ायलुमी आपके सभी लाइफ़ कार्ड्स, नोट्स, कार्य, रिमाइंडर, रूटीन और रिकॉर्ड्स पूरी तरह इस डिवाइस पर ऐप-प्राइवेट SQLite डेटाबेस (Room) और DataStore में सहेजता है।\n\n• उपयोग की गई अनुमतियाँ: सूचनाएँ (केवल आपके रिमाइंडर के लिए), बूट पूर्ण (रीस्टार्ट के बाद रिमाइंडर दोबारा सेट करने के लिए), और माइक्रोफ़ोन (वैकल्पिक, केवल वॉइस इनपुट के लिए)।\n• इंटरनेट अनुमति: कोई नहीं। फ़ायलुमी आपका डेटा स्वचालित रूप से नहीं भेज सकता।\n• ऑटो बैकअप: बंद (android:allowBackup=false)।\n• निर्यात और आयात: Android फ़ाइल पिकर से आप स्वयं JSON बैकअप सहेज या लोड कर सकते हैं।\n• डेटा हटाएँ: आप कभी भी बैकअप और डेटा स्क्रीन से पूरा डेटा मिटा सकते हैं।</string>
+    <string name="safety_disclaimer">महत्वपूर्ण: फ़ायलुमी स्वचालित रूप से आपातकालीन सेवाओं को कॉल नहीं करता और चिकित्सीय सलाह नहीं देता। केवल विश्वसनीय संपर्क और निर्देश ही सहेजें।</string>
+    <string name="records_disclaimer">यह केवल स्थानीय व्यक्तिगत आयोजक है — फ़ायलुमी किसी बैंक खाते से नहीं जुड़ता।</string>
+    <string name="voice_disclaimer">स्पीच रिकग्निशन की उपलब्धता आपके डिवाइस और ऑफ़लाइन भाषा पैक पर निर्भर करती है। टेक्स्ट इनपुट हमेशा उपलब्ध रहता है।</string>
+    <string name="travel_disclaimer">यात्रा योजनाएँ ऑफ़लाइन सहेजी जाती हैं। लाइव मौसम या बुकिंग अपडेट ऑफ़लाइन उपलब्ध नहीं होते।</string>
 </resources>

@@ -6,9 +6,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.faylumi.core.navigation.FaylumiApp
+import app.faylumi.data.preferences.UserPreferences
 import app.faylumi.design.theme.FaylumiTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,23 +22,28 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val container = (application as FaylumiApplication).container
-        val versionName = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.0"
-        } catch (_: Exception) {
-            "0.1.0"
-        }
+        val versionName = BuildConfig.VERSION_NAME
 
         setContent {
-            val themeMode by container.themeMode.collectAsStateWithLifecycle()
+            val prefs by container.preferencesRepository.userPreferences
+                .collectAsStateWithLifecycle(initialValue = UserPreferences())
             val windowSizeClass = calculateWindowSizeClass(this)
+            val baseDensity = LocalDensity.current
 
-            FaylumiTheme(themeMode = themeMode) {
-                FaylumiApp(
-                    widthSizeClass = windowSizeClass.widthSizeClass,
-                    themeMode = themeMode,
-                    onThemeModeChange = container::setThemeMode,
-                    versionName = versionName
-                )
+            val scaledDensity = Density(
+                density = baseDensity.density,
+                fontScale = (baseDensity.fontScale * prefs.textScaleBoost).coerceIn(0.85f, 2.2f)
+            )
+
+            CompositionLocalProvider(LocalDensity provides scaledDensity) {
+                FaylumiTheme(themeMode = prefs.themeMode) {
+                    FaylumiApp(
+                        container = container,
+                        prefs = prefs,
+                        widthSizeClass = windowSizeClass.widthSizeClass,
+                        versionName = versionName
+                    )
+                }
             }
         }
     }

@@ -1,0 +1,154 @@
+package app.faylumi.features.safety
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.faylumi.R
+import app.faylumi.core.di.AppContainer
+import app.faylumi.data.database.entities.SafetyContactEntity
+import app.faylumi.data.database.entities.SafetyInfoEntity
+import app.faylumi.design.components.FaylumiCard
+import app.faylumi.design.components.FaylumiEmptyState
+import app.faylumi.design.components.FaylumiPageContainer
+import app.faylumi.design.components.FaylumiSubTopBar
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+@Composable
+fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val repo = container.repository
+    val scope = rememberCoroutineScope()
+    val contacts by repo.observeSafetyContacts().collectAsStateWithLifecycle(initialValue = emptyList())
+    val info by repo.observeSafetyInfo().collectAsStateWithLifecycle(initialValue = emptyList())
+    var tab by remember { mutableIntStateOf(0) }
+    var showAdd by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            FaylumiSubTopBar(title = stringResource(R.string.module_safety), onBack = onBack)
+            TabRow(selectedTabIndex = tab) {
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Contacts") })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Instructions & Info") })
+            }
+            LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    FaylumiPageContainer {
+                        Column(Modifier.padding(top = 8.dp)) {
+                            FaylumiCard(containerColor = MaterialTheme.colorScheme.errorContainer) {
+                                Text(stringResource(R.string.safety_disclaimer), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+                if (tab == 0) {
+                    if (contacts.isEmpty()) item {
+                        FaylumiPageContainer { FaylumiEmptyState("No emergency contacts saved", "Store trusted household and personal phone numbers offline.") }
+                    } else items(contacts, key = { it.id }) { c ->
+                        FaylumiPageContainer {
+                            FaylumiCard {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(c.name, style = MaterialTheme.typography.titleMedium)
+                                        Text("${c.phone} • ${c.relationship}", style = MaterialTheme.typography.bodyMedium)
+                                        if (c.notes.isNotBlank()) Text(c.notes, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    IconButton(onClick = { scope.launch { repo.deleteSafetyContact(c.id) } }) {
+                                        Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (info.isEmpty()) item {
+                        FaylumiPageContainer { FaylumiEmptyState("No safety notes yet", "Save your own instructions, checklists, or key info offline.") }
+                    } else items(info, key = { it.id }) { itemInfo ->
+                        FaylumiPageContainer {
+                            FaylumiCard {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(itemInfo.title, style = MaterialTheme.typography.titleMedium)
+                                        Text(itemInfo.body, style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                    IconButton(onClick = { scope.launch { repo.deleteSafetyInfo(itemInfo.id) } }) {
+                                        Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                item { Spacer(modifier = Modifier.height(88.dp)) }
+            }
+        }
+        FloatingActionButton(
+            onClick = { showAdd = true },
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
+        ) { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.action_add)) }
+    }
+
+    if (showAdd) {
+        var f1 by remember { mutableStateOf("") }
+        var f2 by remember { mutableStateOf("") }
+        var f3 by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showAdd = false },
+            title = { Text(if (tab == 0) "Add contact" else "Add safety info") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text(if (tab == 0) "Name *" else "Title *") }, singleLine = true)
+                    OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(if (tab == 0) "Phone *" else "Instructions / details *") })
+                    if (tab == 0) {
+                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Relationship") }, singleLine = true)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (f1.isNotBlank() && f2.isNotBlank()) {
+                        scope.launch {
+                            if (tab == 0) repo.saveSafetyContact(SafetyContactEntity(UUID.randomUUID().toString(), f1.trim(), f3.trim(), f2.trim(), "", true))
+                            else repo.saveSafetyInfo(SafetyInfoEntity(UUID.randomUUID().toString(), f1.trim(), f2.trim(), "INFO", false, System.currentTimeMillis()))
+                        }
+                        showAdd = false
+                    }
+                }) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(stringResource(R.string.action_cancel)) } }
+        )
+    }
+}

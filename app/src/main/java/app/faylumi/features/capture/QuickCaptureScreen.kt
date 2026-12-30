@@ -1,0 +1,173 @@
+package app.faylumi.features.capture
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.faylumi.R
+import app.faylumi.core.di.AppContainer
+import app.faylumi.data.database.entities.ChecklistItemEntity
+import app.faylumi.data.database.entities.LifeCardEntity
+import app.faylumi.data.database.entities.NoteEntity
+import app.faylumi.data.database.entities.ReminderEntity
+import app.faylumi.data.database.entities.TaskEntity
+import app.faylumi.data.preferences.CaptureDraft
+import app.faylumi.design.components.FaylumiPageContainer
+import app.faylumi.design.components.FaylumiSubTopBar
+import app.faylumi.design.theme.FaylumiDimens
+import app.faylumi.domain.usecase.FaylumiLogic
+import app.faylumi.domain.usecase.ValidationResult
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.UUID
+
+private val CaptureTypes = listOf("NOTE", "TASK", "CHECKLIST", "REMINDER", "IDEA", "CARD_DRAFT")
+
+@Composable
+fun QuickCaptureScreen(
+    container: AppContainer,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scope = rememberCoroutineScope()
+    val repo = container.repository
+    val prefsRepo = container.preferencesRepository
+
+    var captureType by remember { mutableStateOf("NOTE") }
+    var title by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    var statusMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val draft = prefsRepo.captureDraft.first()
+        captureType = draft.captureType
+        title = draft.title
+        body = draft.body
+    }
+
+    LaunchedEffect(captureType, title, body) {
+        prefsRepo.saveCaptureDraft(CaptureDraft(captureType, title, body))
+    }
+
+    Column(modifier = modifier.fillMaxSize().imePadding()) {
+        FaylumiSubTopBar(title = stringResource(R.string.capture_title), onBack = onDone)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 32.dp)
+        ) {
+            FaylumiPageContainer {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(
+                        stringResource(R.string.capture_draft_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        CaptureTypes.forEach { type ->
+                            FilterChip(
+                                selected = captureType == type,
+                                onClick = { captureType = type },
+                                label = { Text(type.replace('_', ' ')) }
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it; errorMessage = null },
+                        label = { Text("Title *") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = body,
+                        onValueChange = { body = it },
+                        label = {
+                            Text(if (captureType == "CHECKLIST") "Items (one per line)" else "Details")
+                        },
+                        minLines = 4,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    statusMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+
+                    Button(
+                        onClick = {
+                            when (val valid = FaylumiLogic.requireNonBlank(title, "Title", 160)) {
+                                is ValidationResult.Invalid -> errorMessage = valid.message
+                                ValidationResult.Valid -> {
+                                    scope.launch {
+                                        val now = System.currentTimeMillis()
+                                        val id = UUID.randomUUID().toString()
+                                        when (captureType) {
+                                            "TASK" -> repo.saveTask(
+                                                TaskEntity(id, title.trim(), body.trim(), LocalDate.now().toString(), null, "MEDIUM", null, null, false, null, now, now)
+                                            )
+                                            "REMINDER" -> repo.saveReminder(
+                                                ReminderEntity(id, title.trim(), body.trim(), now + 3_600_000L, "NONE", true, null, null, null, now)
+                                            )
+                                            "CHECKLIST", "CARD_DRAFT" -> {
+                                                val items = body.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                                                    .mapIndexed { idx, line -> ChecklistItemEntity(UUID.randomUUID().toString(), id, line, false, idx) }
+                                                repo.saveLifeCard(
+                                                    LifeCardEntity(id, title.trim(), if (captureType == "CHECKLIST") "" else body.trim(), createdAt = now, updatedAt = now),
+                                                    emptyList(),
+                                                    if (captureType == "CHECKLIST") items else emptyList()
+                                                )
+                                            }
+                                            else -> repo.saveNote(
+                                                NoteEntity(id, title.trim(), body.trim(), captureType, null, null, "", false, false, now, now)
+                                            )
+                                        }
+                                        prefsRepo.clearCaptureDraft()
+                                        title = ""
+                                        body = ""
+                                        statusMessage = "Saved locally."
+                                        onDone()
+                                    }
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().height(FaylumiDimens.PrimaryButtonMinHeight)
+                    ) {
+                        Text(stringResource(R.string.action_save))
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
+        }
+    }
+}

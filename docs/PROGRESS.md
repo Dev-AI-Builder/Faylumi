@@ -1,21 +1,18 @@
 # Faylumi Development Progress
 
-## Phase 0 — Planning (Completed & Approved)
-- [x] Full specification reviewed (Parts 1/3, 2/3, and 3/3).
-- [x] Local environment verified: OpenJDK `21.0.13.0.3`, Gradle `8.8`, Android SDK `34`/`35`/`36`, build-tools `33.0.2`/`34.0.0`/`35.0.0`.
-- [x] WCAG contrast ratios verified for brand color tokens.
-- [x] Blueprint approved by developer.
-- Decisions confirmed: `String` UUID primary keys, `kotlinx-serialization-json` (added in Phase 6), `compileSdk = 36` / `targetSdk = 36`, `android:allowBackup="false"`, accessible contrast pairings (`#252A2B` on `#55B9A7`, `#FFFFFF` on `#2D7A6D`).
+- [x] **Phase 0** — Blueprint approved (`String` UUID keys, `kotlinx-serialization-json`, SDK 26–36, `allowBackup=false`, WCAG contrast-verified palette).
+- [x] **Phase 1** — Project skeleton, Material 3 Light/Dark/System theme, EN/HI strings, adaptive scaffold, shell screens. Verified passing in GitHub Actions run `52669891681` (3m48s).
+- [x] **Phase 2** — Room `FaylumiDatabase` v1 (32 entities, DAOs, schema export, `DatabaseSeeder`), DataStore `PreferencesRepository`, unified `FaylumiRepository`.
+- [x] **Phase 3** — Life Cards list (Active/Archived, search, category chips, starter templates), detail screen (progress bar, checklists, pin/favorite/duplicate/archive/share preview/delete confirmation), dynamic editor.
+- [x] **Phase 4** — Quick Capture with DataStore draft auto-save; Personal Knowledge Library with keyword search, filters, favorites, and note CRUD.
+- [x] **Phase 5** — Organize: Tasks, WorkManager Reminders + boot/time/timezone receiver + API 33+ permission prompt, Routines step runner + reset, Offline Monthly Calendar.
+- [x] **Phase 6** — Settings (Light/Dark/System, Simple/Standard/Custom modes, EN/HI switching, text scale boost, dashboard customization), SAF JSON Export/Import with validation preview, Delete-all confirmation, Privacy & About screens.
+- [x] **Phase 7** — Everyday modules: Household, Personal Records, Learn & Practice, Travel Planning, Safety & Contacts, Voice Tools.
+- [x] **Phase 8** — Template Studio and Family Space validated Life Card JSON sharing/import preview.
+- [x] **Phase 9** — JVM unit tests (`DateGreetingTest`, `FaylumiDestinationTest`, `FaylumiLogicTest`, `BackupManagerTest`).
+- [x] **Phase 10** — Adaptive launcher icon, open-source docs (`README`, `LICENSE`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `CHANGELOG`, `docs/*`), and tag-based GitHub Release workflow (`.github/workflows/android-ci.yml`).
+- [ ] Verify final `v1.0.0` GitHub Actions CI & Release run passes.
 
-## Phase 1 — Foundation (Implemented — Verifying via GitHub Actions)
-- [x] Batch 1: Gradle Kotlin DSL project skeleton, version catalog (`gradle/libs.versions.toml`), manifest (no `INTERNET` permission, `android:allowBackup="false"`), MIT license.
-- [x] Batch 2: Brand design system (Light/Dark/System themes, typography, dimensions), English & Hindi strings, shared state components (`FaylumiEmptyState`, `FaylumiLoadingState`, `FaylumiErrorState`).
-- [x] Batch 3: `FaylumiApplication`, manual `AppContainer`, edge-to-edge `MainActivity`, adaptive navigation (Bottom Bar / Navigation Rail / Permanent Navigation Drawer), shell screens (Home, Life Cards, Organize, Library, More with live theme switcher).
-- [x] Batch 4: Unit tests (`DateGreetingTest`, `FaylumiDestinationTest`), `README.md`, and GitHub Actions workflow (`.github/workflows/android-ci.yml`).
-- [ ] Verify GitHub Actions CI run (`assembleDebug`, `testDebugUnitTest`, `lintDebug`) passes.
-
-## Build Policy
-- Per developer request, compilation, unit tests, and lint are executed in **GitHub Actions** rather than locally on this VM.
-
-## Known Environment Notes
-- Headless Linux VM has no emulator or physical Android device attached; instrumented (`androidTest`) and visual TalkBack checks require a device or emulator.
+## Honest Limitations
+- No emulator/device attached in this remote VM; instrumented UI tests, TalkBack inspection, and physical notification timing checks require an Android device/emulator.
+- Release APK on GitHub Releases uses debug signing until a private release keystore is provided via GitHub Actions Secrets.
