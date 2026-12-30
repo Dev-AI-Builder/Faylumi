@@ -277,6 +277,7 @@ fun ColorSwatchRow(
         FaylumiCardSwatches.forEach { (hex, name) ->
             val color = parseHexColor(hex)
             val isSelected = selectedHex.equals(hex, ignoreCase = true)
+            val localizedColorName = app.faylumi.core.common.LocalizedLabels.swatchName(hex, name)
             Box(
                 modifier = Modifier
                     .size(44.dp)
@@ -288,7 +289,7 @@ fun ColorSwatchRow(
                         shape = CircleShape
                     )
                     .clickable { onSelect(hex) }
-                    .semantics { contentDescription = name },
+                    .semantics { contentDescription = localizedColorName },
                 contentAlignment = Alignment.Center
             ) {
                 if (isSelected) {

@@ -150,14 +150,14 @@ fun SettingsMainScreen(
                     }
 
                     FaylumiCard {
-                        Text("Dashboard customization", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.settings_dashboard_custom), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(6.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             DashboardDensity.entries.forEach { d ->
                                 FilterChip(
                                     selected = prefs.dashboardDensity == d,
                                     onClick = { scope.launch { prefsRepo.setDashboardDensity(d) } },
-                                    label = { Text(d.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                                    label = { Text(app.faylumi.core.common.LocalizedLabels.density(d)) }
                                 )
                             }
                         }
@@ -167,7 +167,7 @@ fun SettingsMainScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Show completed tasks on Home")
+                            Text(stringResource(R.string.settings_show_completed))
                             Switch(
                                 checked = prefs.showCompletedTasks,
                                 onCheckedChange = { scope.launch { prefsRepo.setShowCompletedTasks(it) } }
@@ -180,7 +180,7 @@ fun SettingsMainScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(sec.key.replace('_', ' ').replaceFirstChar { it.uppercase() })
+                                Text(app.faylumi.core.common.LocalizedLabels.dashboardSection(sec))
                                 Switch(
                                     checked = visible,
                                     onCheckedChange = { scope.launch { prefsRepo.toggleDashboardSection(sec.key, it) } }
@@ -201,7 +201,9 @@ fun DataManagementScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val activeLocale = remember(prefs.languageTag) { LocaleHelper.resolveLocale(prefs.languageTag) }
     var status by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<BackupPreview?>(null) }
     var confirmErase by remember { mutableStateOf(false) }
@@ -222,9 +224,9 @@ fun DataManagementScreen(
                 val now = System.currentTimeMillis()
                 container.preferencesRepository.setLastBackupTime(now)
                 val name = container.fileStorageManager.getDisplayName(uri)
-                status = "Updated \"$name\" in place (no duplicate file created)."
+                status = context.getString(R.string.data_updated_ok, name)
             } else {
-                status = "Backup failed: ${res.exceptionOrNull()?.message}"
+                status = context.getString(R.string.data_backup_failed, res.exceptionOrNull()?.message.orEmpty())
             }
         }
     }
@@ -239,11 +241,11 @@ fun DataManagementScreen(
             }
             val read = container.fileStorageManager.readTextFromUri(uri)
             if (read.isFailure) {
-                status = "Could not read backup file: ${read.exceptionOrNull()?.message}"
+                status = context.getString(R.string.data_read_failed, read.exceptionOrNull()?.message.orEmpty())
             } else {
                 val parsed = container.backupManager.validateAndPreview(read.getOrThrow())
                 if (parsed.isFailure) {
-                    status = "Invalid backup: ${parsed.exceptionOrNull()?.message}"
+                    status = context.getString(R.string.data_invalid, parsed.exceptionOrNull()?.message.orEmpty())
                 } else {
                     preview = parsed.getOrThrow()
                 }
@@ -301,11 +303,11 @@ fun DataManagementScreen(
                                 iconSize = 22.dp
                             )
                             Spacer(modifier = Modifier.padding(horizontal = 6.dp))
-                            Text("Google Drive Backup & Restore", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.data_drive_title), style = MaterialTheme.typography.titleMedium)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            "Pick Google Drive once in Android's file picker to store one single file (faylumi-backup.json). Faylumi remembers that exact file and overwrites it in place so your Drive never gets cluttered with duplicates. On another phone, link the same file to restore everything.",
+                            stringResource(R.string.data_drive_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -314,16 +316,17 @@ fun DataManagementScreen(
                             val lastLabel = if (prefs.lastBackupEpochMs > 0L) {
                                 java.text.DateFormat.getDateTimeInstance(
                                     java.text.DateFormat.MEDIUM,
-                                    java.text.DateFormat.SHORT
+                                    java.text.DateFormat.SHORT,
+                                    activeLocale
                                 ).format(java.util.Date(prefs.lastBackupEpochMs))
-                            } else "Not updated yet"
+                            } else stringResource(R.string.data_not_updated)
                             Text(
-                                "Linked file: ${prefs.linkedBackupName.ifBlank { "faylumi-backup.json" }}",
+                                stringResource(R.string.data_linked_file, prefs.linkedBackupName.ifBlank { "faylumi-backup.json" }),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                "Last updated: $lastLabel",
+                                stringResource(R.string.data_last_updated, lastLabel),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -339,7 +342,7 @@ fun DataManagementScreen(
                                     contentDescription = null,
                                     modifier = Modifier.padding(end = 8.dp)
                                 )
-                                Text("Update backup in Drive now")
+                                Text(stringResource(R.string.data_update_now))
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(
@@ -353,17 +356,17 @@ fun DataManagementScreen(
                                     contentDescription = null,
                                     modifier = Modifier.padding(end = 8.dp)
                                 )
-                                Text("Restore from linked Drive file")
+                                Text(stringResource(R.string.data_restore_linked))
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             TextButton(
                                 onClick = {
                                     scope.launch {
                                         container.preferencesRepository.clearLinkedBackup()
-                                        status = "Unlinked backup file (the file in Drive was NOT deleted)."
+                                        status = context.getString(R.string.data_unlinked)
                                     }
                                 }
-                            ) { Text("Unlink file") }
+                            ) { Text(stringResource(R.string.data_unlink)) }
                         } else {
                             Button(
                                 onClick = { createDriveFileLauncher.launch("faylumi-backup.json") },
@@ -374,7 +377,7 @@ fun DataManagementScreen(
                                     contentDescription = null,
                                     modifier = Modifier.padding(end = 8.dp)
                                 )
-                                Text("Create single backup file in Drive")
+                                Text(stringResource(R.string.data_create_drive))
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(
@@ -386,22 +389,22 @@ fun DataManagementScreen(
                                     contentDescription = null,
                                     modifier = Modifier.padding(end = 8.dp)
                                 )
-                                Text("Link existing Drive backup file")
+                                Text(stringResource(R.string.data_link_drive))
                             }
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            "Offline-first privacy: Faylumi uses Android's built-in file picker instead of requesting INTERNET permission or Google account credentials.",
+                            stringResource(R.string.data_drive_privacy),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
                     FaylumiCard {
-                        Text("One-off JSON Export / Import", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.data_oneoff_title), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            "Exports all categories, Life Cards, notes, tasks, reminders, routines, household records, finances, learning, travel, safety, and custom templates.",
+                            stringResource(R.string.data_oneoff_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -418,10 +421,10 @@ fun DataManagementScreen(
                     }
 
                     FaylumiCard {
-                        Text("Delete local data", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.data_delete_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            "Permanently deletes all local user data on this device and restores default categories and starter templates.",
+                            stringResource(R.string.data_delete_desc),
                             style = MaterialTheme.typography.bodySmall
                         )
                         Spacer(modifier = Modifier.height(12.dp))
@@ -439,17 +442,19 @@ fun DataManagementScreen(
     preview?.let { p ->
         AlertDialog(
             onDismissRequest = { preview = null },
-            title = { Text("Restore preview") },
+            title = { Text(stringResource(R.string.data_restore_preview_title)) },
             text = {
                 Text(
-                    "Schema v${p.schemaVersion}\n" +
-                        "Life Cards: ${p.lifeCardCount}\n" +
-                        "Notes: ${p.noteCount}\n" +
-                        "Tasks: ${p.taskCount}\n" +
-                        "Reminders: ${p.reminderCount}\n" +
-                        "Routines: ${p.routineCount}\n" +
-                        "Other modules (Household/Records/Learn/Travel/Safety/Templates): ${p.everydayRecordCount}\n\n" +
-                        "Restore merges records safely by ID inside a database transaction."
+                    stringResource(
+                        R.string.data_restore_preview_body,
+                        p.schemaVersion,
+                        p.lifeCardCount,
+                        p.noteCount,
+                        p.taskCount,
+                        p.reminderCount,
+                        p.routineCount,
+                        p.everydayRecordCount
+                    )
                 )
             },
             confirmButton = {
@@ -458,9 +463,13 @@ fun DataManagementScreen(
                     preview = null
                     scope.launch {
                         val res = container.backupManager.importPayload(payload)
-                        status = if (res.isSuccess) "Restored ${res.getOrThrow()} records safely." else "Restore failed: ${res.exceptionOrNull()?.message}"
+                        status = if (res.isSuccess) {
+                            context.getString(R.string.data_restored_ok, res.getOrThrow())
+                        } else {
+                            context.getString(R.string.data_restore_failed, res.exceptionOrNull()?.message.orEmpty())
+                        }
                     }
-                }) { Text("Confirm restore") }
+                }) { Text(stringResource(R.string.data_confirm_restore)) }
             },
             dismissButton = { TextButton(onClick = { preview = null }) { Text(stringResource(R.string.action_cancel)) } }
         )
@@ -469,14 +478,14 @@ fun DataManagementScreen(
     if (confirmErase) {
         ConfirmDeleteDialog(
             title = stringResource(R.string.action_clear_all),
-            message = "This cannot be undone unless you have a backup file saved.",
+            message = stringResource(R.string.data_delete_confirm_msg),
             onConfirm = {
                 confirmErase = false
                 scope.launch {
                     container.repository.clearAllUserData()
                     container.fileStorageManager.deleteAllAttachments()
                     container.preferencesRepository.clearCaptureDraft()
-                    status = "All local user data deleted."
+                    status = context.getString(R.string.data_all_deleted)
                 }
             },
             onDismiss = { confirmErase = false }
@@ -511,7 +520,7 @@ fun AboutScreen(versionName: String, onBack: () -> Unit, modifier: Modifier = Mo
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(stringResource(R.string.more_about_subtitle, versionName), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Built with Kotlin, Jetpack Compose, Material 3, Room, DataStore, and WorkManager. Strictly offline-first.", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.about_stack), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

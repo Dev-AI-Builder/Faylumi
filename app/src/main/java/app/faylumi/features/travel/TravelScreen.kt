@@ -72,7 +72,14 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                     }
                 }
                 if (plans.isEmpty()) {
-                    item { FaylumiPageContainer { FaylumiEmptyState("No trips yet", "Plan packing lists, itineraries, and attach tickets offline.") } }
+                    item {
+                        FaylumiPageContainer {
+                            FaylumiEmptyState(
+                                stringResource(R.string.travel_empty_title),
+                                stringResource(R.string.travel_empty_body)
+                            )
+                        }
+                    }
                 } else {
                     items(plans, key = { it.id }) { plan ->
                         val items by repo.observeTravelChecklist(plan.id).collectAsStateWithLifecycle(initialValue = emptyList())
@@ -92,8 +99,8 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
-                                if (plan.itineraryNotes.isNotBlank()) Text("Itinerary: ${plan.itineraryNotes}", style = MaterialTheme.typography.bodySmall)
-                                if (plan.reservationNotes.isNotBlank()) Text("Reservations: ${plan.reservationNotes}", style = MaterialTheme.typography.bodySmall)
+                                if (plan.itineraryNotes.isNotBlank()) Text(stringResource(R.string.travel_itinerary_prefix, plan.itineraryNotes), style = MaterialTheme.typography.bodySmall)
+                                if (plan.reservationNotes.isNotBlank()) Text(stringResource(R.string.travel_reservations_prefix, plan.reservationNotes), style = MaterialTheme.typography.bodySmall)
                                 if (!plan.attachmentPath.isNullOrBlank()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     AttachmentPreviewBar(fileStorage = fileStorage, attachmentPath = plan.attachmentPath)
@@ -108,7 +115,7 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                                     }
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedTextField(value = newItem, onValueChange = { newItem = it }, label = { Text("Add packing/doc item") }, singleLine = true, modifier = Modifier.weight(1f))
+                                    OutlinedTextField(value = newItem, onValueChange = { newItem = it }, label = { Text(stringResource(R.string.travel_add_packing)) }, singleLine = true, modifier = Modifier.weight(1f))
                                     OutlinedButton(onClick = {
                                         if (newItem.isNotBlank()) {
                                             scope.launch {
@@ -130,7 +137,7 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
-        ) { Icon(Icons.Rounded.Add, contentDescription = "New trip") }
+        ) { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.travel_new_trip)) }
     }
 
     if (showAdd) {
@@ -143,16 +150,16 @@ fun TravelScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
         var attachmentPath by remember(editingPlan) { mutableStateOf(editingPlan?.attachmentPath) }
         AlertDialog(
             onDismissRequest = { showAdd = false; editingPlan = null },
-            title = { Text(if (editingPlan == null) "New travel plan" else "Edit travel plan") },
+            title = { Text(stringResource(if (editingPlan == null) R.string.travel_dlg_new else R.string.travel_dlg_edit)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Trip title *") }, singleLine = true)
-                    OutlinedTextField(value = dest, onValueChange = { dest = it }, label = { Text("Destination") }, singleLine = true)
-                    OutlinedTextField(value = startDate, onValueChange = { startDate = it }, label = { Text("Start date (yyyy-MM-dd)") }, singleLine = true)
-                    OutlinedTextField(value = endDate, onValueChange = { endDate = it }, label = { Text("End date (yyyy-MM-dd)") }, singleLine = true)
-                    OutlinedTextField(value = itinerary, onValueChange = { itinerary = it }, label = { Text("Itinerary notes") })
-                    OutlinedTextField(value = reservations, onValueChange = { reservations = it }, label = { Text("Reservation notes") })
-                    AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach ticket / boarding pass")
+                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.travel_trip_title_req)) }, singleLine = true)
+                    OutlinedTextField(value = dest, onValueChange = { dest = it }, label = { Text(stringResource(R.string.travel_destination)) }, singleLine = true)
+                    OutlinedTextField(value = startDate, onValueChange = { startDate = it }, label = { Text(stringResource(R.string.travel_start_date)) }, singleLine = true)
+                    OutlinedTextField(value = endDate, onValueChange = { endDate = it }, label = { Text(stringResource(R.string.travel_end_date)) }, singleLine = true)
+                    OutlinedTextField(value = itinerary, onValueChange = { itinerary = it }, label = { Text(stringResource(R.string.travel_itinerary_notes)) })
+                    OutlinedTextField(value = reservations, onValueChange = { reservations = it }, label = { Text(stringResource(R.string.travel_reservation_notes)) })
+                    AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = stringResource(R.string.attach_ticket))
                 }
             },
             confirmButton = {

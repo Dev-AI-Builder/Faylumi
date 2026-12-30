@@ -72,8 +72,8 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
         Column(modifier = Modifier.fillMaxSize()) {
             FaylumiSubTopBar(title = stringResource(R.string.module_safety), onBack = onBack)
             TabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Contacts") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Instructions & Docs") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.safety_tab_contacts)) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.safety_tab_docs)) })
             }
             LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
@@ -87,7 +87,12 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                 }
                 if (tab == 0) {
                     if (contacts.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No emergency contacts saved", "Store trusted household and personal phone numbers offline.") }
+                        FaylumiPageContainer {
+                            FaylumiEmptyState(
+                                stringResource(R.string.safety_empty_contacts_title),
+                                stringResource(R.string.safety_empty_contacts_body)
+                            )
+                        }
                     } else items(contacts, key = { it.id }) { c ->
                         FaylumiPageContainer {
                             FaylumiCard {
@@ -109,7 +114,12 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
                     }
                 } else {
                     if (info.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No safety notes yet", "Save your own instructions, checklists, or attach key documents.") }
+                        FaylumiPageContainer {
+                            FaylumiEmptyState(
+                                stringResource(R.string.safety_empty_docs_title),
+                                stringResource(R.string.safety_empty_docs_body)
+                            )
+                        }
                     } else items(info, key = { it.id }) { itemInfo ->
                         FaylumiPageContainer {
                             FaylumiCard {
@@ -154,16 +164,26 @@ fun SafetyScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier
         var attachmentPath by remember(dialogKey) { mutableStateOf(editingInfo?.attachmentPath) }
         AlertDialog(
             onDismissRequest = { showAdd = false; clearEditing() },
-            title = { Text(if (tab == 0) { if (isEditing) "Edit contact" else "Add contact" } else { if (isEditing) "Edit safety info / doc" else "Add safety info / doc" }) },
+            title = {
+                Text(
+                    stringResource(
+                        if (tab == 0) {
+                            if (isEditing) R.string.safety_dlg_edit_contact else R.string.safety_dlg_add_contact
+                        } else {
+                            if (isEditing) R.string.safety_dlg_edit_info else R.string.safety_dlg_add_info
+                        }
+                    )
+                )
+            },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text(if (tab == 0) "Name *" else "Title *") }, singleLine = true)
-                    OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(if (tab == 0) "Phone *" else "Instructions / details *") })
+                    OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text(stringResource(if (tab == 0) R.string.safety_name_req else R.string.label_title_required)) }, singleLine = true)
+                    OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(stringResource(if (tab == 0) R.string.safety_phone_req else R.string.safety_instructions_req)) })
                     if (tab == 0) {
-                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Relationship") }, singleLine = true)
-                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
+                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text(stringResource(R.string.safety_relationship)) }, singleLine = true)
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(stringResource(R.string.label_notes)) })
                     } else {
-                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach ID / insurance / PDF")
+                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = stringResource(R.string.attach_safety))
                     }
                 }
             },

@@ -92,10 +92,10 @@ fun HouseholdScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             FaylumiSubTopBar(title = stringResource(R.string.module_household), onBack = onBack)
             ScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Items & Location") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Warranties") })
-                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Maintenance") })
-                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Shopping") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.household_tab_items)) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.household_tab_warranties)) })
+                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.household_tab_maintenance)) })
+                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(stringResource(R.string.household_tab_shopping)) })
             }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -104,14 +104,16 @@ fun HouseholdScreen(
                 item { Spacer(modifier = Modifier.height(6.dp)) }
                 when (tab) {
                     0 -> if (items.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No household items", "Save item name, where it is kept, and a photo or bill.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.household_empty_items_title), stringResource(R.string.household_empty_items_body)) }
                     } else items(items, key = { it.id }) { item ->
                         FaylumiPageContainer {
                             FaylumiCard {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text("${item.name} (×${item.quantity})", style = MaterialTheme.typography.titleMedium)
-                                        Text("Location: ${item.location.ifBlank { "Not set" }} • ${item.category}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        val locText = if (item.location.isBlank()) stringResource(R.string.label_not_set) else app.faylumi.core.common.LocalizedLabels.location(item.location)
+                                        val catText = app.faylumi.core.common.LocalizedLabels.category(item.category)
+                                        Text(stringResource(R.string.household_location_prefix, locText, catText), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         if (item.notes.isNotBlank()) Text(item.notes, style = MaterialTheme.typography.bodySmall)
                                     }
                                     IconButton(onClick = { clearEditing(); editingItem = item; showAddDialog = true }) {
@@ -130,14 +132,15 @@ fun HouseholdScreen(
                     }
 
                     1 -> if (warranties.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No warranties recorded", "Attach receipt photos or warranty PDFs offline.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.household_empty_warranties_title), stringResource(R.string.household_empty_warranties_body)) }
                     } else items(warranties, key = { it.id }) { w ->
                         FaylumiPageContainer {
                             FaylumiCard {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(w.productName, style = MaterialTheme.typography.titleMedium)
-                                        Text("Ends: ${w.warrantyEndDate} • ${w.store.ifBlank { "Store N/A" }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        val storeText = w.store.ifBlank { stringResource(R.string.label_store_na) }
+                                        Text(stringResource(R.string.household_ends_prefix, w.warrantyEndDate, storeText), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         if (w.notes.isNotBlank()) Text(w.notes, style = MaterialTheme.typography.bodySmall)
                                     }
                                     IconButton(onClick = { clearEditing(); editingWarranty = w; showAddDialog = true }) {
@@ -156,21 +159,22 @@ fun HouseholdScreen(
                     }
 
                     2 -> if (maintenance.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No maintenance tasks", "Track recurring home upkeep and attach service bills.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.household_empty_maintenance_title), stringResource(R.string.household_empty_maintenance_body)) }
                     } else items(maintenance, key = { it.id }) { m ->
                         FaylumiPageContainer {
                             FaylumiCard {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(m.title, style = MaterialTheme.typography.titleMedium)
-                                        Text("${m.recurrenceRule} • Completed ${m.completionCount}×", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        val recText = app.faylumi.core.common.LocalizedLabels.repeatRule(m.recurrenceRule)
+                                        Text(stringResource(R.string.household_completed_count, recText, m.completionCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         if (m.notes.isNotBlank()) Text(m.notes, style = MaterialTheme.typography.bodySmall)
                                     }
                                     OutlinedButton(onClick = {
                                         scope.launch {
                                             repo.saveMaintenance(m.copy(lastCompletedAt = System.currentTimeMillis(), completionCount = m.completionCount + 1))
                                         }
-                                    }) { Text("Done") }
+                                    }) { Text(stringResource(R.string.action_done)) }
                                     IconButton(onClick = { clearEditing(); editingMaintenance = m; showAddDialog = true }) {
                                         Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
                                     }
@@ -187,7 +191,7 @@ fun HouseholdScreen(
                     }
 
                     3 -> if (shoppingLists.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No shopping lists", "Create reusable grocery and household lists.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.household_empty_shopping_title), stringResource(R.string.household_empty_shopping_body)) }
                     } else items(shoppingLists, key = { it.id }) { list ->
                         val listItems by repo.observeShoppingItems(list.id).collectAsStateWithLifecycle(initialValue = emptyList())
                         var newItemText by remember(list.id) { mutableStateOf("") }
@@ -221,7 +225,7 @@ fun HouseholdScreen(
                                     OutlinedTextField(
                                         value = newItemText,
                                         onValueChange = { newItemText = it },
-                                        label = { Text("Add item") },
+                                        label = { Text(stringResource(R.string.household_add_item_input)) },
                                         singleLine = true,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -307,33 +311,33 @@ fun HouseholdScreen(
             )
         }
 
-        val addTitles = listOf("Add item & location", "Add warranty & receipt", "Add maintenance task", "New shopping list")
-        val editTitles = listOf("Edit item & location", "Edit warranty & receipt", "Edit maintenance task", "Edit shopping list")
+        val addTitleRes = listOf(R.string.household_dlg_add_item, R.string.household_dlg_add_warranty, R.string.household_dlg_add_maintenance, R.string.household_dlg_add_list)
+        val editTitleRes = listOf(R.string.household_dlg_edit_item, R.string.household_dlg_edit_warranty, R.string.household_dlg_edit_maintenance, R.string.household_dlg_edit_list)
 
         AlertDialog(
             onDismissRequest = { showAddDialog = false; clearEditing() },
-            title = { Text((if (isEditing) editTitles else addTitles)[tab]) },
+            title = { Text(stringResource((if (isEditing) editTitleRes else addTitleRes)[tab])) },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text("Name / Title *") }, singleLine = true)
+                    OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text(stringResource(R.string.label_name_title_required)) }, singleLine = true)
                     if (tab == 0) {
-                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text("Where is it kept?") }, singleLine = true)
+                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(stringResource(R.string.household_where_kept)) }, singleLine = true)
                         QuickLocationChips(selectedLocation = f2, onSelect = { f2 = it })
-                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Quantity") }, singleLine = true)
-                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
-                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach item photo / bill")
+                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text(stringResource(R.string.label_quantity)) }, singleLine = true)
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(stringResource(R.string.label_notes)) })
+                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = stringResource(R.string.attach_item))
                     } else if (tab == 1) {
-                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text("Store / seller") }, singleLine = true)
-                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text("Warranty end date (yyyy-MM-dd)") }, singleLine = true)
-                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
-                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach receipt / warranty PDF")
+                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(stringResource(R.string.household_store_seller)) }, singleLine = true)
+                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text(stringResource(R.string.household_warranty_end)) }, singleLine = true)
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(stringResource(R.string.label_notes)) })
+                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = stringResource(R.string.attach_warranty))
                     } else if (tab == 2) {
-                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text("Repeat (WEEKLY/MONTHLY/QUARTERLY)") }, singleLine = true)
-                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
-                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = "Attach service bill / manual")
+                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(stringResource(R.string.household_repeat_hint)) }, singleLine = true)
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(stringResource(R.string.label_notes)) })
+                        AttachmentPickerRow(fileStorage = fileStorage, attachmentPath = attachmentPath, onChanged = { attachmentPath = it }, label = stringResource(R.string.attach_maintenance))
                     }
                 }
             },
@@ -389,11 +393,11 @@ fun HouseholdScreen(
         var itemQty by remember(si.id) { mutableStateOf(si.quantity) }
         AlertDialog(
             onDismissRequest = { editingShoppingItem = null },
-            title = { Text("Edit shopping item") },
+            title = { Text(stringResource(R.string.household_dlg_edit_shop_item)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = itemName, onValueChange = { itemName = it }, label = { Text("Item name *") }, singleLine = true)
-                    OutlinedTextField(value = itemQty, onValueChange = { itemQty = it }, label = { Text("Quantity") }, singleLine = true)
+                    OutlinedTextField(value = itemName, onValueChange = { itemName = it }, label = { Text(stringResource(R.string.household_item_name_req)) }, singleLine = true)
+                    OutlinedTextField(value = itemQty, onValueChange = { itemQty = it }, label = { Text(stringResource(R.string.label_quantity)) }, singleLine = true)
                 }
             },
             confirmButton = {

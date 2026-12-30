@@ -39,8 +39,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.faylumi.R
+import app.faylumi.core.common.LocalizedLabels
 import app.faylumi.core.files.FileStorageManager
 import kotlinx.coroutines.launch
 
@@ -78,7 +80,7 @@ fun QuickLocationChips(
             FilterChip(
                 selected = selectedLocation.equals(loc, ignoreCase = true),
                 onClick = { onSelect(loc) },
-                label = { Text(loc) }
+                label = { Text(LocalizedLabels.location(loc)) }
             )
         }
     }
@@ -89,10 +91,12 @@ fun AttachmentPickerRow(
     fileStorage: FileStorageManager,
     attachmentPath: String?,
     onChanged: (String?) -> Unit,
-    label: String = "Attach photo / PDF / file",
+    label: String? = null,
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
+    val resolvedLabel = label ?: stringResource(R.string.attach_default)
+    val errAdd = stringResource(R.string.attach_error_add)
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -103,7 +107,7 @@ fun AttachmentPickerRow(
                     errorMsg = null
                     onChanged(res.getOrThrow())
                 } else {
-                    errorMsg = res.exceptionOrNull()?.message ?: "Could not attach file."
+                    errorMsg = res.exceptionOrNull()?.message ?: errAdd
                 }
             }
         }
@@ -121,7 +125,7 @@ fun AttachmentPickerRow(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(label)
+                Text(resolvedLabel)
             }
         } else {
             AttachmentPreviewBar(
@@ -134,7 +138,7 @@ fun AttachmentPickerRow(
                 onClick = { picker.launch(arrayOf("*/*")) },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Replace attachment")
+                Text(stringResource(R.string.attach_replace))
             }
         }
         errorMsg?.let {
@@ -152,6 +156,7 @@ fun AttachmentPreviewBar(
     onError: ((String) -> Unit)? = null
 ) {
     if (attachmentPath.isNullOrBlank()) return
+    val errOpen = stringResource(R.string.attach_error_open)
     var thumb by remember(attachmentPath) { mutableStateOf<Bitmap?>(null) }
     val isImg = remember(attachmentPath) { fileStorage.isImageFilename(attachmentPath) }
 
@@ -168,7 +173,7 @@ fun AttachmentPreviewBar(
             thumb?.let { bmp ->
                 Image(
                     bitmap = bmp.asImageBitmap(),
-                    contentDescription = "Attached photo preview",
+                    contentDescription = stringResource(R.string.attach_preview_cd),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -196,10 +201,10 @@ fun AttachmentPreviewBar(
                     onClick = {
                         val res = fileStorage.openAttachment(attachmentPath)
                         if (res.isFailure) {
-                            onError?.invoke(res.exceptionOrNull()?.message ?: "Cannot open file.")
+                            onError?.invoke(res.exceptionOrNull()?.message ?: errOpen)
                         }
                     },
-                    label = { Text("Open") },
+                    label = { Text(stringResource(R.string.action_open)) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(R.drawable.ic_open_file),
@@ -210,7 +215,7 @@ fun AttachmentPreviewBar(
                 )
                 if (onRemove != null) {
                     IconButton(onClick = onRemove) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Remove attachment")
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.attach_remove))
                     }
                 }
             }

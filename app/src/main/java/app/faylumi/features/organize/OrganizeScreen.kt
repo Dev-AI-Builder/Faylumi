@@ -162,8 +162,8 @@ fun OrganizeScreen(
                                     title = stringResource(R.string.organize_empty_title),
                                     body = stringResource(R.string.organize_empty_body),
                                     icon = Icons.Rounded.DateRange,
-                                    actionLabel = "Add task",
-                                    onAction = { showTaskDialog = true }
+                                    actionLabel = stringResource(R.string.organize_add_task),
+                                    onAction = { editingTask = null; showTaskDialog = true }
                                 )
                             }
                         }
@@ -185,7 +185,10 @@ fun OrganizeScreen(
                                                 style = MaterialTheme.typography.titleMedium,
                                                 textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null
                                             )
-                                            val meta = listOfNotNull(task.dueDate, task.priority).joinToString(" • ")
+                                            val meta = listOfNotNull(
+                                                task.dueDate,
+                                                app.faylumi.core.common.LocalizedLabels.priority(task.priority)
+                                            ).joinToString(" • ")
                                             if (meta.isNotBlank()) {
                                                 Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
@@ -215,7 +218,7 @@ fun OrganizeScreen(
                                     Spacer(modifier = Modifier.height(6.dp))
                                     AssistChip(
                                         onClick = { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                                        label = { Text("Enable notifications") }
+                                        label = { Text(stringResource(R.string.organize_enable_notifications)) }
                                     )
                                 }
                             }
@@ -225,14 +228,15 @@ fun OrganizeScreen(
                         item {
                             FaylumiPageContainer {
                                 FaylumiEmptyState(
-                                    title = "No reminders yet",
-                                    body = "Schedule local offline alerts with optional repeat rules.",
-                                    actionLabel = "Add reminder",
+                                    title = stringResource(R.string.organize_no_reminders_title),
+                                    body = stringResource(R.string.organize_no_reminders_body),
+                                    actionLabel = stringResource(R.string.organize_add_reminder),
                                     onAction = { editingReminder = null; showReminderDialog = true }
                                 )
                             }
                         }
                     } else {
+                        val activeLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales.get(0) ?: java.util.Locale.getDefault()
                         items(reminders, key = { it.id }) { rem ->
                             FaylumiPageContainer {
                                 FaylumiCard {
@@ -242,9 +246,10 @@ fun OrganizeScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(rem.title, style = MaterialTheme.typography.titleMedium)
-                                            val whenText = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                                            val whenText = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, activeLocale)
                                                 .format(Date(rem.triggerAtEpochMs))
-                                            Text("$whenText • ${rem.repeatRule}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            val repeatLabel = app.faylumi.core.common.LocalizedLabels.repeatRule(rem.repeatRule)
+                                            Text("$whenText • $repeatLabel", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             if (rem.message.isNotBlank()) Text(rem.message, style = MaterialTheme.typography.bodySmall)
                                         }
                                         Switch(
@@ -269,9 +274,9 @@ fun OrganizeScreen(
                         item {
                             FaylumiPageContainer {
                                 FaylumiEmptyState(
-                                    title = "No routines yet",
-                                    body = "Build reusable sequences like morning, evening, or study routines.",
-                                    actionLabel = "Add routine",
+                                    title = stringResource(R.string.organize_no_routines_title),
+                                    body = stringResource(R.string.organize_no_routines_body),
+                                    actionLabel = stringResource(R.string.organize_add_routine),
                                     onAction = { editingRoutine = null; editingRoutineSteps = emptyList(); showRoutineDialog = true }
                                 )
                             }
@@ -289,7 +294,7 @@ fun OrganizeScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(routine.title, style = MaterialTheme.typography.titleMedium)
-                                            Text("$done / ${steps.size} steps complete", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(stringResource(R.string.organize_steps_complete, done, steps.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Row {
                                             IconButton(onClick = { editingRoutine = routine; editingRoutineSteps = steps; showRoutineDialog = true }) {
@@ -346,13 +351,13 @@ fun OrganizeScreen(
                     item {
                         FaylumiPageContainer {
                             FaylumiCard {
-                                Text("Selected: $iso", style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.organize_selected_day, iso), style = MaterialTheme.typography.titleMedium)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 if (dayTasks.isEmpty() && dayReminders.isEmpty()) {
-                                    Text("No tasks or reminders on this day.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.organize_no_day_items), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 } else {
-                                    dayTasks.forEach { Text("• Task: ${it.title}", style = MaterialTheme.typography.bodyMedium) }
-                                    dayReminders.forEach { Text("• Reminder: ${it.title}", style = MaterialTheme.typography.bodyMedium) }
+                                    dayTasks.forEach { Text(stringResource(R.string.organize_day_task, it.title), style = MaterialTheme.typography.bodyMedium) }
+                                    dayReminders.forEach { Text(stringResource(R.string.organize_day_reminder, it.title), style = MaterialTheme.typography.bodyMedium) }
                                 }
                             }
                         }
@@ -434,19 +439,25 @@ private fun OfflineMonthCalendar(
     val offset = firstDay.dayOfWeek.value - 1
     val totalDays = month.lengthOfMonth()
 
+    val activeLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales.get(0) ?: java.util.Locale.getDefault()
+    val monthLabel = month.month.getDisplayName(java.time.format.TextStyle.FULL, activeLocale)
+
     FaylumiCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = { onSelectDate(selectedDate.minusMonths(1)) }) { Text("Prev") }
-            Text("${month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${month.year}", style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = { onSelectDate(selectedDate.plusMonths(1)) }) { Text("Next") }
+            TextButton(onClick = { onSelectDate(selectedDate.minusMonths(1)) }) { Text(stringResource(R.string.action_prev)) }
+            Text("$monthLabel ${month.year}", style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = { onSelectDate(selectedDate.plusMonths(1)) }) { Text(stringResource(R.string.action_next)) }
         }
         Row(modifier = Modifier.fillMaxWidth()) {
-            listOf("M", "T", "W", "T", "F", "S", "S").forEach { d ->
-                Text(d, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium)
+            listOf(
+                R.string.cal_mon, R.string.cal_tue, R.string.cal_wed,
+                R.string.cal_thu, R.string.cal_fri, R.string.cal_sat, R.string.cal_sun
+            ).forEach { dRes ->
+                Text(stringResource(dRes), modifier = Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium)
             }
         }
         Spacer(modifier = Modifier.height(6.dp))
@@ -498,6 +509,7 @@ private fun AddTaskDialog(
     onSave: (TaskEntity) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val errTitleReq = stringResource(R.string.err_title_required)
     var title by remember(initial) { mutableStateOf(initial?.title ?: "") }
     var desc by remember(initial) { mutableStateOf(initial?.description ?: "") }
     var dueDate by remember(initial) { mutableStateOf(initial?.dueDate ?: LocalDate.now().toString()) }
@@ -506,15 +518,15 @@ private fun AddTaskDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "New task" else "Edit task") },
+        title = { Text(stringResource(if (initial == null) R.string.organize_new_task else R.string.organize_edit_task)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text("Title *") }, singleLine = true)
-                OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Description") })
-                OutlinedTextField(value = dueDate, onValueChange = { dueDate = it }, label = { Text("Due date (yyyy-MM-dd)") }, singleLine = true)
+                OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text(stringResource(R.string.label_title_required)) }, singleLine = true)
+                OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text(stringResource(R.string.label_description)) })
+                OutlinedTextField(value = dueDate, onValueChange = { dueDate = it }, label = { Text(stringResource(R.string.label_due_date_format)) }, singleLine = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("LOW", "MEDIUM", "HIGH").forEach { p ->
-                        FilterChip(selected = priority == p, onClick = { priority = p }, label = { Text(p) })
+                        FilterChip(selected = priority == p, onClick = { priority = p }, label = { Text(app.faylumi.core.common.LocalizedLabels.priority(p)) })
                     }
                 }
                 err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -522,7 +534,7 @@ private fun AddTaskDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                if (title.isBlank()) err = "Title is required."
+                if (title.isBlank()) err = errTitleReq
                 else {
                     val now = System.currentTimeMillis()
                     val task = initial?.copy(
@@ -546,6 +558,8 @@ private fun AddReminderDialog(
     onSave: (ReminderEntity) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val errTitleReq = stringResource(R.string.err_title_required)
+    val errDateTime = stringResource(R.string.err_date_time_format)
     val initialZdt = remember(initial) {
         initial?.let { Instant.ofEpochMilli(it.triggerAtEpochMs).atZone(ZoneId.systemDefault()) }
     }
@@ -558,16 +572,16 @@ private fun AddReminderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "New reminder" else "Edit reminder") },
+        title = { Text(stringResource(if (initial == null) R.string.organize_new_reminder else R.string.organize_edit_reminder)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text("Title *") }, singleLine = true)
-                OutlinedTextField(value = message, onValueChange = { message = it }, label = { Text("Message") })
-                OutlinedTextField(value = dateText, onValueChange = { dateText = it }, label = { Text("Date (yyyy-MM-dd)") }, singleLine = true)
-                OutlinedTextField(value = timeText, onValueChange = { timeText = it }, label = { Text("Time (HH:mm)") }, singleLine = true)
+                OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text(stringResource(R.string.label_title_required)) }, singleLine = true)
+                OutlinedTextField(value = message, onValueChange = { message = it }, label = { Text(stringResource(R.string.organize_message)) })
+                OutlinedTextField(value = dateText, onValueChange = { dateText = it }, label = { Text(stringResource(R.string.label_date_format)) }, singleLine = true)
+                OutlinedTextField(value = timeText, onValueChange = { timeText = it }, label = { Text(stringResource(R.string.label_time_format)) }, singleLine = true)
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("NONE", "DAILY", "WEEKLY", "MONTHLY").forEach { r ->
-                        FilterChip(selected = repeat == r, onClick = { repeat = r }, label = { Text(r) })
+                        FilterChip(selected = repeat == r, onClick = { repeat = r }, label = { Text(app.faylumi.core.common.LocalizedLabels.repeatRule(r)) })
                     }
                 }
                 err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -576,13 +590,13 @@ private fun AddReminderDialog(
         confirmButton = {
             TextButton(onClick = {
                 if (title.isBlank()) {
-                    err = "Title is required."
+                    err = errTitleReq
                     return@TextButton
                 }
                 val parsedDate = FaylumiLogic.parseIsoDateOrNull(dateText)
                 val parsedTime = runCatching { LocalTime.parse(timeText.trim()) }.getOrNull()
                 if (parsedDate == null || parsedTime == null) {
-                    err = "Use yyyy-MM-dd and HH:mm."
+                    err = errDateTime
                     return@TextButton
                 }
                 val epoch = ZonedDateTime.of(parsedDate, parsedTime, ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -607,6 +621,7 @@ private fun AddRoutineDialog(
     onSave: (RoutineEntity, List<RoutineStepEntity>) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val errTitleReq = stringResource(R.string.err_title_required)
     var title by remember(initial) { mutableStateOf(initial?.title ?: "") }
     var stepsText by remember(initial, initialSteps) {
         mutableStateOf(initialSteps.sortedBy { it.sortOrder }.joinToString("\n") { it.title })
@@ -615,17 +630,17 @@ private fun AddRoutineDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "New routine" else "Edit routine") },
+        title = { Text(stringResource(if (initial == null) R.string.organize_new_routine else R.string.organize_edit_routine)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text("Routine title *") }, singleLine = true)
-                OutlinedTextField(value = stepsText, onValueChange = { stepsText = it }, label = { Text("Steps (one per line)") }, minLines = 4)
+                OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text(stringResource(R.string.organize_routine_title_req)) }, singleLine = true)
+                OutlinedTextField(value = stepsText, onValueChange = { stepsText = it }, label = { Text(stringResource(R.string.organize_steps_lines)) }, minLines = 4)
                 err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                if (title.isBlank()) err = "Title is required."
+                if (title.isBlank()) err = errTitleReq
                 else {
                     val now = System.currentTimeMillis()
                     val rid = initial?.id ?: UUID.randomUUID().toString()

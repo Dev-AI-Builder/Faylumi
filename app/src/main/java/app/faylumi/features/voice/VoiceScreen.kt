@@ -78,7 +78,7 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
 
     val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasMicPermission = granted
-        status = if (granted) "Microphone permission granted." else "Microphone denied — text fallback always works."
+        status = context.getString(if (granted) R.string.voice_mic_granted else R.string.voice_mic_denied)
     }
 
     val sttLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -86,7 +86,7 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
         val first = matches?.firstOrNull()
         if (!first.isNullOrBlank()) {
             text = if (text.isBlank()) first else "$text $first"
-            status = "Captured from device speech recognizer."
+            status = context.getString(R.string.voice_captured)
         }
     }
 
@@ -98,14 +98,20 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
                     FaylumiCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                         Text(stringResource(R.string.voice_disclaimer), style = MaterialTheme.typography.bodySmall)
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("TTS engine ready: ${if (ttsReady) "Yes" else "Unavailable / Initializing"}", style = MaterialTheme.typography.labelMedium)
-                        Text("Device speech recognizer: ${if (speechAvailable) "Available (check offline language pack in device settings)" else "Not available — use text fallback"}", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            stringResource(R.string.voice_tts_ready, stringResource(if (ttsReady) R.string.voice_yes else R.string.voice_tts_unavail)),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        Text(
+                            stringResource(R.string.voice_stt_status, stringResource(if (speechAvailable) R.string.voice_stt_avail else R.string.voice_stt_unavail)),
+                            style = MaterialTheme.typography.labelMedium
+                        )
                     }
 
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },
-                        label = { Text("Speak or type text here") },
+                        label = { Text(stringResource(R.string.voice_input_label)) },
                         minLines = 5,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -116,10 +122,10 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
                         Button(
                             onClick = {
                                 if (!ttsReady || text.isBlank()) {
-                                    status = "Enter text and verify device Text-to-Speech is ready."
+                                    status = context.getString(R.string.voice_tts_prompt)
                                 } else {
                                     tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "faylumi_tts")
-                                    status = "Reading aloud using device TTS."
+                                    status = context.getString(R.string.voice_reading)
                                 }
                             },
                             modifier = Modifier.weight(1f)
@@ -129,12 +135,12 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
                                 contentDescription = null,
                                 modifier = Modifier.padding(end = 6.dp)
                             )
-                            Text("Read aloud")
+                            Text(stringResource(R.string.voice_read_aloud))
                         }
                         OutlinedButton(
                             onClick = {
                                 if (!speechAvailable) {
-                                    status = "Speech recognition unavailable on this device."
+                                    status = context.getString(R.string.voice_stt_missing)
                                 } else if (!hasMicPermission) {
                                     micPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                 } else {
@@ -143,7 +149,7 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
                                         putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
                                     }
                                     runCatching { sttLauncher.launch(intent) }
-                                        .onFailure { status = "Could not launch speech recognizer." }
+                                        .onFailure { status = context.getString(R.string.voice_stt_error) }
                                 }
                             },
                             modifier = Modifier.weight(1f)
@@ -153,7 +159,7 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
                                 contentDescription = null,
                                 modifier = Modifier.padding(end = 6.dp)
                             )
-                            Text("Dictate")
+                            Text(stringResource(R.string.voice_dictate))
                         }
                     }
 
@@ -165,13 +171,13 @@ fun VoiceScreen(container: AppContainer, onBack: () -> Unit, modifier: Modifier 
                                     container.repository.saveNote(
                                         NoteEntity(UUID.randomUUID().toString(), text.take(40).trim(), text.trim(), "NOTE", null, null, "voice", false, false, now, now)
                                     )
-                                    status = "Saved to Library."
+                                    status = context.getString(R.string.voice_saved_library)
                                     text = ""
                                 }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Save text as note in Library") }
+                    ) { Text(stringResource(R.string.voice_save_note)) }
                 }
             }
         }

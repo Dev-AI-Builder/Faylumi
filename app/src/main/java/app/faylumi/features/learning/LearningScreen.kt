@@ -86,36 +86,36 @@ fun LearningScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             FaylumiSubTopBar(title = stringResource(R.string.module_learn), onBack = onBack)
             ScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Flashcards") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Quizzes") })
-                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Vocabulary") })
-                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Sessions") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.learn_tab_flashcards)) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.learn_tab_quizzes)) })
+                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.learn_tab_vocab)) })
+                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(stringResource(R.string.learn_tab_sessions)) })
             }
             LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item { Spacer(modifier = Modifier.height(6.dp)) }
                 when (tab) {
                     0 -> {
                         if (flashcards.isEmpty()) item {
-                            FaylumiPageContainer { FaylumiEmptyState("No flashcards yet", "Create question/answer cards to practice offline.") }
+                            FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.learn_empty_fc_title), stringResource(R.string.learn_empty_fc_body)) }
                         } else {
                             item {
                                 val current = flashcards[studyIdx % flashcards.size]
                                 FaylumiPageContainer {
                                     FaylumiCard(containerColor = MaterialTheme.colorScheme.primaryContainer, onClick = { showAnswer = !showAnswer }) {
-                                        Text("Study mode (${(studyIdx % flashcards.size) + 1} / ${flashcards.size})", style = MaterialTheme.typography.labelMedium)
+                                        Text(stringResource(R.string.learn_study_mode, (studyIdx % flashcards.size) + 1, flashcards.size), style = MaterialTheme.typography.labelMedium)
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Text(current.question, style = MaterialTheme.typography.titleLarge)
                                         if (showAnswer) {
                                             Spacer(modifier = Modifier.height(8.dp))
-                                            Text("Answer: ${current.answer}", style = MaterialTheme.typography.bodyLarge)
+                                            Text(stringResource(R.string.learn_answer_prefix, current.answer), style = MaterialTheme.typography.bodyLarge)
                                         } else {
                                             Spacer(modifier = Modifier.height(6.dp))
-                                            Text("Tap to reveal answer", style = MaterialTheme.typography.bodySmall)
+                                            Text(stringResource(R.string.learn_tap_reveal), style = MaterialTheme.typography.bodySmall)
                                         }
                                         Spacer(modifier = Modifier.height(10.dp))
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            OutlinedButton(onClick = { studyIdx = (studyIdx + 1) % flashcards.size; showAnswer = false }) { Text("Next") }
-                                            OutlinedButton(onClick = { studyIdx = flashcards.indices.random(); showAnswer = false }) { Text("Shuffle") }
+                                            OutlinedButton(onClick = { studyIdx = (studyIdx + 1) % flashcards.size; showAnswer = false }) { Text(stringResource(R.string.action_next)) }
+                                            OutlinedButton(onClick = { studyIdx = flashcards.indices.random(); showAnswer = false }) { Text(stringResource(R.string.action_shuffle)) }
                                         }
                                     }
                                 }
@@ -141,7 +141,7 @@ fun LearningScreen(
                         }
                     }
                     1 -> if (quizzes.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No quizzes yet", "Create quick self-quizzes for practice.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.learn_empty_quiz_title), stringResource(R.string.learn_empty_quiz_body)) }
                     } else items(quizzes, key = { it.id }) { q ->
                         val questions by repo.observeQuizQuestions(q.id).collectAsStateWithLifecycle(initialValue = emptyList())
                         var taking by remember(q.id) { mutableStateOf(false) }
@@ -149,15 +149,18 @@ fun LearningScreen(
                         var score by remember(q.id) { mutableIntStateOf(0) }
                         var addPrompt by remember(q.id) { mutableStateOf("") }
                         var addTrueFalseCorrect by remember(q.id) { mutableStateOf(true) }
+                        val trueLabel = stringResource(R.string.label_true)
+                        val falseLabel = stringResource(R.string.label_false)
                         FaylumiPageContainer {
                             FaylumiCard {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(q.title, style = MaterialTheme.typography.titleMedium)
-                                        Text("${questions.size} questions" + (q.lastScore?.let { " • Last: $it/${q.lastTotal}" } ?: ""), style = MaterialTheme.typography.bodySmall)
+                                        val lastText = q.lastScore?.let { stringResource(R.string.learn_last_score, it, q.lastTotal ?: 0) } ?: ""
+                                        Text(stringResource(R.string.learn_questions_count, questions.size) + lastText, style = MaterialTheme.typography.bodySmall)
                                     }
                                     if (questions.isNotEmpty() && !taking) {
-                                        OutlinedButton(onClick = { taking = true; qIdx = 0; score = 0 }) { Text("Start") }
+                                        OutlinedButton(onClick = { taking = true; qIdx = 0; score = 0 }) { Text(stringResource(R.string.action_start)) }
                                     }
                                     IconButton(onClick = { clearEditing(); editingQuiz = q; showAdd = true }) {
                                         Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
@@ -174,6 +177,11 @@ fun LearningScreen(
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         opts.forEachIndexed { idx, opt ->
+                                            val displayOpt = when (opt) {
+                                                "True" -> trueLabel
+                                                "False" -> falseLabel
+                                                else -> opt
+                                            }
                                             Button(onClick = {
                                                 val newScore = if (idx == cur.correctIndex) score + 1 else score
                                                 if (qIdx + 1 >= questions.size) {
@@ -183,15 +191,15 @@ fun LearningScreen(
                                                     score = newScore
                                                     qIdx++
                                                 }
-                                            }) { Text(opt) }
+                                            }) { Text(displayOpt) }
                                         }
                                     }
                                 } else {
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    OutlinedTextField(value = addPrompt, onValueChange = { addPrompt = it }, label = { Text("Add True/False question") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(value = addPrompt, onValueChange = { addPrompt = it }, label = { Text(stringResource(R.string.learn_add_tf_question)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                         TextButton(onClick = { addTrueFalseCorrect = !addTrueFalseCorrect }) {
-                                            Text("Correct answer: ${if (addTrueFalseCorrect) "True" else "False"}")
+                                            Text(stringResource(R.string.learn_correct_answer, if (addTrueFalseCorrect) trueLabel else falseLabel))
                                         }
                                         OutlinedButton(onClick = {
                                             if (addPrompt.isNotBlank()) {
@@ -209,7 +217,7 @@ fun LearningScreen(
                         }
                     }
                     2 -> if (vocab.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No vocabulary words", "Build your personal bilingual or study glossary.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.learn_empty_vocab_title), stringResource(R.string.learn_empty_vocab_body)) }
                     } else items(vocab, key = { it.id }) { v ->
                         FaylumiPageContainer {
                             FaylumiCard {
@@ -217,7 +225,7 @@ fun LearningScreen(
                                     Column(Modifier.weight(1f)) {
                                         Text(v.word, style = MaterialTheme.typography.titleMedium)
                                         Text(v.meaning, style = MaterialTheme.typography.bodyMedium)
-                                        if (v.example.isNotBlank()) Text("Example: ${v.example}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        if (v.example.isNotBlank()) Text(stringResource(R.string.learn_example_prefix, v.example), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     IconButton(onClick = { clearEditing(); editingVocab = v; showAdd = true }) {
                                         Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
@@ -230,14 +238,14 @@ fun LearningScreen(
                         }
                     }
                     3 -> if (sessions.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No study sessions", "Log study sessions and duration locally.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.learn_empty_session_title), stringResource(R.string.learn_empty_session_body)) }
                     } else items(sessions, key = { it.id }) { s ->
                         FaylumiPageContainer {
                             FaylumiCard {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(s.title, style = MaterialTheme.typography.titleMedium)
-                                        Text("${s.subject} • ${s.durationMinutes} min", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("${s.subject} • ${stringResource(R.string.learn_duration_min, s.durationMinutes)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         if (s.notes.isNotBlank()) Text(s.notes, style = MaterialTheme.typography.bodySmall)
                                     }
                                     IconButton(onClick = { clearEditing(); editingSession = s; showAdd = true }) {
@@ -300,23 +308,25 @@ fun LearningScreen(
         }
         var notes by remember(dialogKey) { mutableStateOf(editingSession?.notes ?: "") }
 
-        val addTitles = listOf("New flashcard", "New quiz", "New vocabulary word", "Log study session")
-        val editTitles = listOf("Edit flashcard", "Edit quiz", "Edit vocabulary word", "Edit study session")
+        val addTitleRes = listOf(R.string.learn_dlg_new_fc, R.string.learn_dlg_new_quiz, R.string.learn_dlg_new_vocab, R.string.learn_dlg_new_session)
+        val editTitleRes = listOf(R.string.learn_dlg_edit_fc, R.string.learn_dlg_edit_quiz, R.string.learn_dlg_edit_vocab, R.string.learn_dlg_edit_session)
+        val f1LabelRes = listOf(R.string.learn_question_req, R.string.learn_quiz_title_req, R.string.learn_word_req, R.string.label_title_required)
+        val f2LabelRes = listOf(R.string.learn_answer_req, R.string.label_title_required, R.string.learn_meaning_req, R.string.learn_subject)
 
         AlertDialog(
             onDismissRequest = { showAdd = false; clearEditing() },
-            title = { Text((if (isEditing) editTitles else addTitles)[tab]) },
+            title = { Text(stringResource((if (isEditing) editTitleRes else addTitleRes)[tab])) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text(listOf("Question *", "Quiz title *", "Word *", "Title *")[tab]) }, singleLine = true)
+                    OutlinedTextField(value = f1, onValueChange = { f1 = it }, label = { Text(stringResource(f1LabelRes[tab])) }, singleLine = true)
                     if (tab != 1) {
-                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(listOf("Answer *", "", "Meaning *", "Subject")[tab]) })
+                        OutlinedTextField(value = f2, onValueChange = { f2 = it }, label = { Text(stringResource(f2LabelRes[tab])) })
                     }
                     if (tab == 2 || tab == 3) {
-                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text(if (tab == 2) "Example (optional)" else "Duration minutes (30)") }, singleLine = true)
+                        OutlinedTextField(value = f3, onValueChange = { f3 = it }, label = { Text(stringResource(if (tab == 2) R.string.learn_example_opt else R.string.learn_duration_hint)) }, singleLine = true)
                     }
                     if (tab == 3) {
-                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
+                        OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(stringResource(R.string.label_notes)) })
                     }
                 }
             },

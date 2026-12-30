@@ -32,18 +32,134 @@
     <string name="action_unarchive">Restore</string>
     <string name="action_favorite">Favorite</string>
     <string name="action_pin">Pin</string>
+    <string name="action_unpin">Unpin</string>
     <string name="action_reset">Reset</string>
     <string name="action_export">Export JSON</string>
     <string name="action_import">Import JSON</string>
     <string name="action_clear_all">Delete all local data</string>
     <string name="action_close">Close</string>
+    <string name="action_done">Done</string>
+    <string name="action_open">Open</string>
+    <string name="action_prev">Prev</string>
+    <string name="action_next">Next</string>
+    <string name="action_shuffle">Shuffle</string>
+    <string name="action_start">Start</string>
+    <string name="action_see_all">See all</string>
+    <string name="action_copy_json">Copy JSON</string>
 
-    <!-- Common states -->
+    <!-- Common labels & states -->
     <string name="loading_default">Loading…</string>
     <string name="error_generic_title">Something went wrong</string>
     <string name="error_generic_message">Please try again in a moment.</string>
     <string name="confirm_delete_title">Confirm delete</string>
     <string name="confirm_delete_body">Are you sure you want to permanently delete \"%1$s\"?</string>
+    <string name="label_title_required">Title *</string>
+    <string name="label_name_title_required">Name / Title *</string>
+    <string name="label_description">Description</string>
+    <string name="label_details">Details</string>
+    <string name="label_details_optional">Details (optional)</string>
+    <string name="label_notes">Notes</string>
+    <string name="label_extra_notes">Extra notes</string>
+    <string name="label_category">Category</string>
+    <string name="label_date_format">Date (yyyy-MM-dd)</string>
+    <string name="label_due_date_format">Due date (yyyy-MM-dd)</string>
+    <string name="label_time_format">Time (HH:mm)</string>
+    <string name="label_optional_date_format">Optional date (yyyy-MM-dd)</string>
+    <string name="label_month_format">Month (yyyy-MM)</string>
+    <string name="label_quantity">Quantity</string>
+    <string name="label_checklist">Checklist</string>
+    <string name="label_tags_comma">Tags (comma separated)</string>
+    <string name="label_tags_prefix">Tags: %1$s</string>
+    <string name="label_date_prefix">Date: %1$s</string>
+    <string name="label_pinned">Pinned</string>
+    <string name="label_not_set">Not set</string>
+    <string name="label_store_na">Store N/A</string>
+    <string name="label_true">True</string>
+    <string name="label_false">False</string>
+    <string name="filter_all">All</string>
+    <string name="err_title_required">Title is required.</string>
+    <string name="err_valid_title_amount">Enter a valid title and positive amount.</string>
+    <string name="err_date_time_format">Use yyyy-MM-dd and HH:mm.</string>
+
+    <!-- Presets: categories, locations, colors, enums -->
+    <string name="cat_personal">Personal</string>
+    <string name="cat_home">Home</string>
+    <string name="cat_learning">Learning</string>
+    <string name="cat_work">Work</string>
+    <string name="cat_travel">Travel</string>
+    <string name="cat_food">Food</string>
+    <string name="cat_health_safety">Health and Safety</string>
+    <string name="cat_technology">Technology</string>
+    <string name="cat_other">Other</string>
+    <string name="cat_general">General</string>
+
+    <string name="loc_kitchen">Kitchen</string>
+    <string name="loc_bedroom">Bedroom</string>
+    <string name="loc_living_room">Living Room</string>
+    <string name="loc_bathroom">Bathroom</string>
+    <string name="loc_cupboard">Cupboard</string>
+    <string name="loc_store_room">Store Room</string>
+    <string name="loc_office">Office</string>
+    <string name="loc_bag">Bag</string>
+
+    <string name="color_teal">Teal</string>
+    <string name="color_peach">Peach</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_lavender">Lavender</string>
+    <string name="color_deep_teal">Deep Teal</string>
+
+    <string name="priority_low">Low</string>
+    <string name="priority_medium">Medium</string>
+    <string name="priority_high">High</string>
+    <string name="repeat_none">None</string>
+    <string name="repeat_daily">Daily</string>
+    <string name="repeat_weekly">Weekly</string>
+    <string name="repeat_monthly">Monthly</string>
+    <string name="repeat_quarterly">Quarterly</string>
+
+    <string name="type_note">Note</string>
+    <string name="type_idea">Idea</string>
+    <string name="type_bookmark">Bookmark</string>
+    <string name="type_doc_ref">Document</string>
+    <string name="sec_text">Text</string>
+    <string name="sec_heading">Heading</string>
+    <string name="sec_numbered">Numbered</string>
+    <string name="sec_divider">Divider</string>
+
+    <!-- Built-in template names & descriptions -->
+    <string name="tpl_daily_routine_title">Daily routine</string>
+    <string name="tpl_daily_routine_desc">Calm morning and evening checklist.</string>
+    <string name="tpl_weekly_plan_title">Weekly planning</string>
+    <string name="tpl_weekly_plan_desc">Review goals, errands, and reminders for the week.</string>
+    <string name="tpl_shopping_title">Shopping list</string>
+    <string name="tpl_shopping_desc">Reusable grocery and essentials list.</string>
+    <string name="tpl_travel_packing_title">Travel packing</string>
+    <string name="tpl_travel_packing_desc">Pack essentials without forgetting documents.</string>
+    <string name="tpl_study_session_title">Study session</string>
+    <string name="tpl_study_session_desc">Plan focused practice and review.</string>
+    <string name="tpl_home_cleaning_title">Household cleaning</string>
+    <string name="tpl_home_cleaning_desc">Room-by-room cleaning checklist.</string>
+    <string name="tpl_project_plan_title">Project planning</string>
+    <string name="tpl_project_plan_desc">Break any project into simple steps.</string>
+    <string name="tpl_recipe_title">Cooking recipe</string>
+    <string name="tpl_recipe_desc">Save ingredients and cooking steps.</string>
+    <string name="tpl_device_maintenance_title">Device maintenance</string>
+    <string name="tpl_device_maintenance_desc">Simple offline backup and cleanup steps.</string>
+
+    <!-- Attachments -->
+    <string name="attach_default">Attach photo / PDF / file</string>
+    <string name="attach_replace">Replace attachment</string>
+    <string name="attach_remove">Remove attachment</string>
+    <string name="attach_preview_cd">Attached photo preview</string>
+    <string name="attach_error_add">Could not attach file.</string>
+    <string name="attach_error_open">Cannot open file.</string>
+    <string name="attach_card">Attach photo / PDF / document</string>
+    <string name="attach_note">Attach document / photo</string>
+    <string name="attach_item">Attach item photo / bill</string>
+    <string name="attach_warranty">Attach receipt / warranty PDF</string>
+    <string name="attach_maintenance">Attach service bill / manual</string>
+    <string name="attach_ticket">Attach ticket / boarding pass</string>
+    <string name="attach_safety">Attach ID / insurance / PDF</string>
 
     <!-- Notifications -->
     <string name="notification_channel_reminders">Faylumi Reminders</string>
@@ -68,11 +184,31 @@
     <string name="lifecards_templates">Starter Templates</string>
     <string name="lifecards_active">Active</string>
     <string name="lifecards_archived">Archived</string>
+    <string name="lifecards_filter_hint">Filter Life Cards…</string>
+    <string name="lifecards_not_found_title">Card not found</string>
+    <string name="lifecards_not_found_body">It may have been deleted.</string>
+    <string name="lifecards_cover_color">Cover color</string>
+    <string name="lifecards_checklist_items">Checklist items</string>
+    <string name="lifecards_add_checklist_item">Add checklist item</string>
+    <string name="lifecards_remove_item">Remove item</string>
+    <string name="lifecards_sections_title">Sections &amp; instructions</string>
+    <string name="lifecards_remove_section">Remove section</string>
+    <string name="lifecards_section_heading">Section heading / step</string>
+    <string name="lifecards_add_section">Add section</string>
+    <string name="lifecards_share_preview_title">Share Preview (No private records included)</string>
+    <string name="lifecards_share_preview_body">Only this Life Card, its sections, and checklist are included. Personal records and safety data are excluded.</string>
 
     <!-- Quick Capture -->
     <string name="capture_title">Quick Capture</string>
     <string name="capture_saved">Saved locally to Faylumi.</string>
     <string name="capture_draft_note">Draft auto-saves on this device.</string>
+    <string name="capture_opt_note">Note</string>
+    <string name="capture_opt_task">Task</string>
+    <string name="capture_opt_list">List</string>
+    <string name="capture_opt_remind">Remind</string>
+    <string name="capture_opt_idea">Idea</string>
+    <string name="capture_opt_card">Card</string>
+    <string name="capture_items_lines">Items (one per line)</string>
 
     <!-- Organize -->
     <string name="organize_tab_tasks">Tasks</string>
@@ -81,16 +217,226 @@
     <string name="organize_tab_calendar">Calendar</string>
     <string name="organize_empty_title">Nothing scheduled yet</string>
     <string name="organize_empty_body">Add a task, reminder, or reusable routine to stay calm and organized.</string>
+    <string name="organize_add_task">Add task</string>
+    <string name="organize_new_task">New task</string>
+    <string name="organize_edit_task">Edit task</string>
+    <string name="organize_add_reminder">Add reminder</string>
+    <string name="organize_new_reminder">New reminder</string>
+    <string name="organize_edit_reminder">Edit reminder</string>
+    <string name="organize_no_reminders_title">No reminders yet</string>
+    <string name="organize_no_reminders_body">Schedule local offline alerts with optional repeat rules.</string>
+    <string name="organize_enable_notifications">Enable notifications</string>
+    <string name="organize_message">Message</string>
+    <string name="organize_add_routine">Add routine</string>
+    <string name="organize_new_routine">New routine</string>
+    <string name="organize_edit_routine">Edit routine</string>
+    <string name="organize_no_routines_title">No routines yet</string>
+    <string name="organize_no_routines_body">Build reusable sequences like morning, evening, or study routines.</string>
+    <string name="organize_routine_title_req">Routine title *</string>
+    <string name="organize_steps_lines">Steps (one per line)</string>
+    <string name="organize_steps_complete">%1$d / %2$d steps complete</string>
+    <string name="organize_selected_day">Selected: %1$s</string>
+    <string name="organize_no_day_items">No tasks or reminders on this day.</string>
+    <string name="organize_day_task">• Task: %1$s</string>
+    <string name="organize_day_reminder">• Reminder: %1$s</string>
     <string name="reminder_permission_note">Allow notifications to receive local reminder alerts. Delivery uses WorkManager and may shift slightly to save battery.</string>
+    <string name="cal_mon">M</string>
+    <string name="cal_tue">T</string>
+    <string name="cal_wed">W</string>
+    <string name="cal_thu">T</string>
+    <string name="cal_fri">F</string>
+    <string name="cal_sat">S</string>
+    <string name="cal_sun">S</string>
 
     <!-- Library -->
     <string name="library_search_hint">What was that? Search notes &amp; cards…</string>
     <string name="library_empty_title">Your library is empty</string>
     <string name="library_empty_body">Notes, ideas, bookmarks, document references, and Life Cards appear here.</string>
+    <string name="library_saved_notes">Saved Notes &amp; References</string>
+    <string name="library_add_note">Add note</string>
+    <string name="library_new_note">New note</string>
+    <string name="library_edit_note">Edit note</string>
+    <string name="library_content">Content</string>
+
+    <!-- Household -->
+    <string name="household_tab_items">Items &amp; Location</string>
+    <string name="household_tab_warranties">Warranties</string>
+    <string name="household_tab_maintenance">Maintenance</string>
+    <string name="household_tab_shopping">Shopping</string>
+    <string name="household_empty_items_title">No household items</string>
+    <string name="household_empty_items_body">Save item name, where it is kept, and a photo or bill.</string>
+    <string name="household_empty_warranties_title">No warranties recorded</string>
+    <string name="household_empty_warranties_body">Attach receipt photos or warranty PDFs offline.</string>
+    <string name="household_empty_maintenance_title">No maintenance tasks</string>
+    <string name="household_empty_maintenance_body">Track recurring home upkeep and attach service bills.</string>
+    <string name="household_empty_shopping_title">No shopping lists</string>
+    <string name="household_empty_shopping_body">Create reusable grocery and household lists.</string>
+    <string name="household_location_prefix">Location: %1$s • %2$s</string>
+    <string name="household_ends_prefix">Ends: %1$s • %2$s</string>
+    <string name="household_completed_count">%1$s • Completed %2$d×</string>
+    <string name="household_add_item_input">Add item</string>
+    <string name="household_where_kept">Where is it kept?</string>
+    <string name="household_store_seller">Store / seller</string>
+    <string name="household_warranty_end">Warranty end date (yyyy-MM-dd)</string>
+    <string name="household_repeat_hint">Repeat (WEEKLY/MONTHLY/QUARTERLY)</string>
+    <string name="household_dlg_add_item">Add item &amp; location</string>
+    <string name="household_dlg_edit_item">Edit item &amp; location</string>
+    <string name="household_dlg_add_warranty">Add warranty &amp; receipt</string>
+    <string name="household_dlg_edit_warranty">Edit warranty &amp; receipt</string>
+    <string name="household_dlg_add_maintenance">Add maintenance task</string>
+    <string name="household_dlg_edit_maintenance">Edit maintenance task</string>
+    <string name="household_dlg_add_list">New shopping list</string>
+    <string name="household_dlg_edit_list">Edit shopping list</string>
+    <string name="household_dlg_edit_shop_item">Edit shopping item</string>
+    <string name="household_item_name_req">Item name *</string>
+
+    <!-- Personal Records -->
+    <string name="records_tab_expenses">Expenses</string>
+    <string name="records_tab_income">Income</string>
+    <string name="records_tab_budgets">Budgets</string>
+    <string name="records_tab_goals">Goals</string>
+    <string name="records_summary_line">Total income: %1$s  •  Total expenses: %2$s</string>
+    <string name="records_empty_expenses_title">No expenses yet</string>
+    <string name="records_empty_expenses_body">Record everyday spending locally.</string>
+    <string name="records_empty_income_title">No income entries</string>
+    <string name="records_empty_income_body">Log local income records cleanly.</string>
+    <string name="records_empty_budgets_title">No budgets yet</string>
+    <string name="records_empty_budgets_body">Set monthly limits and track remaining balance automatically.</string>
+    <string name="records_empty_goals_title">No savings goals</string>
+    <string name="records_empty_goals_body">Set simple targets and track progress locally.</string>
+    <string name="records_spent_of">Spent %1$s of %2$s</string>
+    <string name="records_remaining">Remaining: %1$s</string>
+    <string name="records_dlg_add_expense">Add expense</string>
+    <string name="records_dlg_edit_expense">Edit expense</string>
+    <string name="records_dlg_add_income">Add income</string>
+    <string name="records_dlg_edit_income">Edit income</string>
+    <string name="records_dlg_add_budget">Add monthly budget</string>
+    <string name="records_dlg_edit_budget">Edit monthly budget</string>
+    <string name="records_dlg_add_goal">Add savings goal</string>
+    <string name="records_dlg_edit_goal">Edit savings goal</string>
+    <string name="records_desc_title_req">Description / Title *</string>
+    <string name="records_amount_req">Amount * (e.g. 250.50)</string>
+    <string name="records_target_amount_req">Target amount *</string>
+    <string name="records_current_saved">Current saved amount</string>
+
+    <!-- Learning -->
+    <string name="learn_tab_flashcards">Flashcards</string>
+    <string name="learn_tab_quizzes">Quizzes</string>
+    <string name="learn_tab_vocab">Vocabulary</string>
+    <string name="learn_tab_sessions">Sessions</string>
+    <string name="learn_empty_fc_title">No flashcards yet</string>
+    <string name="learn_empty_fc_body">Create question/answer cards to practice offline.</string>
+    <string name="learn_empty_quiz_title">No quizzes yet</string>
+    <string name="learn_empty_quiz_body">Create quick self-quizzes for practice.</string>
+    <string name="learn_empty_vocab_title">No vocabulary words</string>
+    <string name="learn_empty_vocab_body">Build your personal bilingual or study glossary.</string>
+    <string name="learn_empty_session_title">No study sessions</string>
+    <string name="learn_empty_session_body">Log study sessions and duration locally.</string>
+    <string name="learn_study_mode">Study mode (%1$d / %2$d)</string>
+    <string name="learn_answer_prefix">Answer: %1$s</string>
+    <string name="learn_tap_reveal">Tap to reveal answer</string>
+    <string name="learn_questions_count">%1$d questions</string>
+    <string name="learn_last_score"> • Last: %1$d/%2$d</string>
+    <string name="learn_add_tf_question">Add True/False question</string>
+    <string name="learn_correct_answer">Correct answer: %1$s</string>
+    <string name="learn_example_prefix">Example: %1$s</string>
+    <string name="learn_duration_min">%1$d min</string>
+    <string name="learn_dlg_new_fc">New flashcard</string>
+    <string name="learn_dlg_edit_fc">Edit flashcard</string>
+    <string name="learn_dlg_new_quiz">New quiz</string>
+    <string name="learn_dlg_edit_quiz">Edit quiz</string>
+    <string name="learn_dlg_new_vocab">New vocabulary word</string>
+    <string name="learn_dlg_edit_vocab">Edit vocabulary word</string>
+    <string name="learn_dlg_new_session">Log study session</string>
+    <string name="learn_dlg_edit_session">Edit study session</string>
+    <string name="learn_question_req">Question *</string>
+    <string name="learn_quiz_title_req">Quiz title *</string>
+    <string name="learn_word_req">Word *</string>
+    <string name="learn_answer_req">Answer *</string>
+    <string name="learn_meaning_req">Meaning *</string>
+    <string name="learn_subject">Subject</string>
+    <string name="learn_example_opt">Example (optional)</string>
+    <string name="learn_duration_hint">Duration minutes (30)</string>
+
+    <!-- Voice Tools -->
+    <string name="voice_tts_ready">TTS engine ready: %1$s</string>
+    <string name="voice_yes">Yes</string>
+    <string name="voice_tts_unavail">Unavailable / Initializing</string>
+    <string name="voice_stt_status">Device speech recognizer: %1$s</string>
+    <string name="voice_stt_avail">Available (check offline language pack in device settings)</string>
+    <string name="voice_stt_unavail">Not available — use text fallback</string>
+    <string name="voice_input_label">Speak or type text here</string>
+    <string name="voice_read_aloud">Read aloud</string>
+    <string name="voice_dictate">Dictate</string>
+    <string name="voice_save_note">Save text as note in Library</string>
+    <string name="voice_mic_granted">Microphone permission granted.</string>
+    <string name="voice_mic_denied">Microphone denied — text fallback always works.</string>
+    <string name="voice_captured">Captured from device speech recognizer.</string>
+    <string name="voice_tts_prompt">Enter text and verify device Text-to-Speech is ready.</string>
+    <string name="voice_reading">Reading aloud using device TTS.</string>
+    <string name="voice_stt_missing">Speech recognition unavailable on this device.</string>
+    <string name="voice_stt_error">Could not launch speech recognizer.</string>
+    <string name="voice_saved_library">Saved to Library.</string>
+
+    <!-- Family Space -->
+    <string name="family_info">Local, user-initiated sharing only. Open any Life Card → tap Share to copy a validated JSON snippet that excludes personal records, safety info, and local file paths.</string>
+    <string name="family_import_title">Import a shared Life Card</string>
+    <string name="family_paste_label">Paste shared Faylumi JSON payload</string>
+    <string name="family_validate_preview">Validate &amp; preview</string>
+    <string name="family_rejected">Rejected: %1$s</string>
+    <string name="family_preview_title">Import shared Life Card?</string>
+    <string name="family_preview_body">Title: %1$s\nSections: %2$d\nChecklist items: %3$d\n\nNo private files or remote links are imported.</string>
+    <string name="family_approve_import">Approve import</string>
+    <string name="family_imported_ok">Imported safely.</string>
+
+    <!-- Travel -->
+    <string name="travel_empty_title">No trips yet</string>
+    <string name="travel_empty_body">Plan packing lists, itineraries, and attach tickets offline.</string>
+    <string name="travel_itinerary_prefix">Itinerary: %1$s</string>
+    <string name="travel_reservations_prefix">Reservations: %1$s</string>
+    <string name="travel_add_packing">Add packing/doc item</string>
+    <string name="travel_new_trip">New trip</string>
+    <string name="travel_dlg_new">New travel plan</string>
+    <string name="travel_dlg_edit">Edit travel plan</string>
+    <string name="travel_trip_title_req">Trip title *</string>
+    <string name="travel_destination">Destination</string>
+    <string name="travel_start_date">Start date (yyyy-MM-dd)</string>
+    <string name="travel_end_date">End date (yyyy-MM-dd)</string>
+    <string name="travel_itinerary_notes">Itinerary notes</string>
+    <string name="travel_reservation_notes">Reservation notes</string>
+
+    <!-- Safety -->
+    <string name="safety_tab_contacts">Contacts</string>
+    <string name="safety_tab_docs">Instructions &amp; Docs</string>
+    <string name="safety_empty_contacts_title">No emergency contacts saved</string>
+    <string name="safety_empty_contacts_body">Store trusted household and personal phone numbers offline.</string>
+    <string name="safety_empty_docs_title">No safety notes yet</string>
+    <string name="safety_empty_docs_body">Save your own instructions, checklists, or attach key documents.</string>
+    <string name="safety_dlg_add_contact">Add contact</string>
+    <string name="safety_dlg_edit_contact">Edit contact</string>
+    <string name="safety_dlg_add_info">Add safety info / doc</string>
+    <string name="safety_dlg_edit_info">Edit safety info / doc</string>
+    <string name="safety_name_req">Name *</string>
+    <string name="safety_phone_req">Phone *</string>
+    <string name="safety_instructions_req">Instructions / details *</string>
+    <string name="safety_relationship">Relationship</string>
+
+    <!-- Templates -->
+    <string name="templates_built_in">Built-in</string>
+    <string name="templates_custom">Custom</string>
+    <string name="templates_create_card">Create Life Card from template</string>
+    <string name="templates_new">New template</string>
+    <string name="templates_dlg_create">Create template</string>
+    <string name="templates_dlg_edit">Edit template</string>
+    <string name="templates_dlg_edit_copy">Edit as custom copy</string>
+    <string name="templates_title_req">Template title *</string>
+    <string name="templates_blocks_lines">Checklist blocks (one per line)</string>
 
     <!-- More & Modules -->
     <string name="more_section_tools">Everyday Toolkit</string>
     <string name="more_section_app">App &amp; Settings</string>
+    <string name="more_settings_subtitle">Theme, mode, language, text size</string>
+    <string name="more_data_subtitle">Single-file Google Drive backup &amp; restore</string>
     <string name="module_household">Household</string>
     <string name="module_household_desc">Inventory, warranties, maintenance, shopping lists</string>
     <string name="module_records">Personal Records</string>
@@ -108,7 +454,7 @@
     <string name="module_templates">Template Studio</string>
     <string name="module_templates_desc">Create reusable templates &amp; generate Life Cards</string>
 
-    <!-- Settings / Appearance / Privacy / About -->
+    <!-- Settings / Data / Privacy / About -->
     <string name="more_appearance_title">Appearance</string>
     <string name="more_appearance_subtitle">Choose light, dark, or match your device.</string>
     <string name="more_mode_title">Interface mode</string>
@@ -121,6 +467,39 @@
     <string name="more_privacy_subtitle">No internet permission, no ads, no automatic uploads.</string>
     <string name="more_about_title">About Faylumi</string>
     <string name="more_about_subtitle">Version %1$s • MIT License</string>
+    <string name="settings_dashboard_custom">Dashboard customization</string>
+    <string name="settings_show_completed">Show completed tasks on Home</string>
+    <string name="density_compact">Compact</string>
+    <string name="density_comfortable">Comfortable</string>
+
+    <string name="data_drive_title">Google Drive Backup &amp; Restore</string>
+    <string name="data_drive_desc">Pick Google Drive once in Android\'s file picker to store one single file (faylumi-backup.json). Faylumi remembers that exact file and overwrites it in place so your Drive never gets cluttered with duplicates. On another phone, link the same file to restore everything.</string>
+    <string name="data_not_updated">Not updated yet</string>
+    <string name="data_linked_file">Linked file: %1$s</string>
+    <string name="data_last_updated">Last updated: %1$s</string>
+    <string name="data_update_now">Update backup in Drive now</string>
+    <string name="data_restore_linked">Restore from linked Drive file</string>
+    <string name="data_unlink">Unlink file</string>
+    <string name="data_create_drive">Create single backup file in Drive</string>
+    <string name="data_link_drive">Link existing Drive backup file</string>
+    <string name="data_drive_privacy">Offline-first privacy: Faylumi uses Android\'s built-in file picker instead of requesting INTERNET permission or Google account credentials.</string>
+    <string name="data_oneoff_title">One-off JSON Export / Import</string>
+    <string name="data_oneoff_desc">Exports all categories, Life Cards, notes, tasks, reminders, routines, household records, finances, learning, travel, safety, and custom templates.</string>
+    <string name="data_delete_title">Delete local data</string>
+    <string name="data_delete_desc">Permanently deletes all local user data on this device and restores default categories and starter templates.</string>
+    <string name="data_delete_confirm_msg">This cannot be undone unless you have a backup file saved.</string>
+    <string name="data_updated_ok">Updated \"%1$s\" in place (no duplicate file created).</string>
+    <string name="data_backup_failed">Backup failed: %1$s</string>
+    <string name="data_read_failed">Could not read backup file: %1$s</string>
+    <string name="data_invalid">Invalid backup: %1$s</string>
+    <string name="data_unlinked">Unlinked backup file (the file in Drive was NOT deleted).</string>
+    <string name="data_restore_preview_title">Restore preview</string>
+    <string name="data_restore_preview_body">Schema v%1$d\nLife Cards: %2$d\nNotes: %3$d\nTasks: %4$d\nReminders: %5$d\nRoutines: %6$d\nOther modules: %7$d\n\nRestore merges records safely by ID inside a database transaction.</string>
+    <string name="data_confirm_restore">Confirm restore</string>
+    <string name="data_restored_ok">Restored %1$d records safely.</string>
+    <string name="data_restore_failed">Restore failed: %1$s</string>
+    <string name="data_all_deleted">All local user data deleted.</string>
+    <string name="about_stack">Built with Kotlin, Jetpack Compose, Material 3, Room, DataStore, and WorkManager. Strictly offline-first.</string>
 
     <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>

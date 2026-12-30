@@ -108,14 +108,14 @@ fun MoreScreen(
                 )
                 IconMenuRowCard(
                     title = stringResource(R.string.action_settings),
-                    subtitle = "Theme, mode, language, text size",
+                    subtitle = stringResource(R.string.more_settings_subtitle),
                     iconRes = R.drawable.ic_palette,
                     badgeColor = FaylumiLavender,
                     onClick = { onOpenRoute("settings/main") }
                 )
                 IconMenuRowCard(
                     title = stringResource(R.string.more_data_title),
-                    subtitle = "Single-file Google Drive backup & restore",
+                    subtitle = stringResource(R.string.more_data_subtitle),
                     iconRes = R.drawable.ic_cloud_save,
                     badgeColor = FaylumiTeal,
                     onClick = { onOpenRoute("settings/data") }

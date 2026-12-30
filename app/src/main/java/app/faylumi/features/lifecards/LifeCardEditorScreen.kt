@@ -112,6 +112,7 @@ fun LifeCardEditorScreen(
     var newSectionType by remember { mutableStateOf("TEXT") }
     var newSectionHeading by remember { mutableStateOf("") }
     var newSectionBody by remember { mutableStateOf("") }
+    val errTitleReq = stringResource(R.string.err_title_required)
 
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         FaylumiSubTopBar(
@@ -121,7 +122,7 @@ fun LifeCardEditorScreen(
                 TextButton(
                     onClick = {
                         when (val valid = FaylumiLogic.requireNonBlank(title, "Title", 160)) {
-                            is ValidationResult.Invalid -> errorMessage = valid.message
+                            is ValidationResult.Invalid -> errorMessage = if (title.isBlank()) errTitleReq else valid.message
                             ValidationResult.Valid -> {
                                 errorMessage = null
                                 scope.launch {
@@ -171,26 +172,26 @@ fun LifeCardEditorScreen(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it; errorMessage = null },
-                        label = { Text("Title *") },
+                        label = { Text(stringResource(R.string.label_title_required)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = description,
                         onValueChange = { description = it },
-                        label = { Text("Description") },
+                        label = { Text(stringResource(R.string.label_description)) },
                         minLines = 2,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = eventDate,
                         onValueChange = { eventDate = it },
-                        label = { Text("Optional date (yyyy-MM-dd)") },
+                        label = { Text(stringResource(R.string.label_optional_date_format)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Text("Category", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.label_category), style = MaterialTheme.typography.titleMedium)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -201,24 +202,24 @@ fun LifeCardEditorScreen(
                             FilterChip(
                                 selected = selectedCategoryId == cat.id,
                                 onClick = { selectedCategoryId = cat.id },
-                                label = { Text(cat.name) }
+                                label = { Text(app.faylumi.core.common.LocalizedLabels.category(cat.name)) }
                             )
                         }
                     }
 
-                    Text("Cover color", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.lifecards_cover_color), style = MaterialTheme.typography.titleMedium)
                     ColorSwatchRow(selectedHex = coverColorHex, onSelect = { coverColorHex = it })
 
                     app.faylumi.design.components.AttachmentPickerRow(
                         fileStorage = container.fileStorageManager,
                         attachmentPath = imagePath,
                         onChanged = { imagePath = it },
-                        label = "Attach photo / PDF / document"
+                        label = stringResource(R.string.attach_card)
                     )
 
                     // Checklist builder
                     FaylumiCard {
-                        Text("Checklist items", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.lifecards_checklist_items), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(8.dp))
                         checklist.forEachIndexed { idx, item ->
                             Row(
@@ -227,7 +228,7 @@ fun LifeCardEditorScreen(
                             ) {
                                 Text("• ${item.text}", modifier = Modifier.weight(1f))
                                 IconButton(onClick = { checklist.removeAt(idx) }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Remove item")
+                                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.lifecards_remove_item))
                                 }
                             }
                         }
@@ -239,7 +240,7 @@ fun LifeCardEditorScreen(
                             OutlinedTextField(
                                 value = newCheckText,
                                 onValueChange = { newCheckText = it },
-                                label = { Text("Add checklist item") },
+                                label = { Text(stringResource(R.string.lifecards_add_checklist_item)) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
@@ -265,7 +266,7 @@ fun LifeCardEditorScreen(
 
                     // Sections builder
                     FaylumiCard {
-                        Text("Sections & instructions", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.lifecards_sections_title), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(8.dp))
                         sections.forEachIndexed { idx, sec ->
                             Row(
@@ -273,11 +274,11 @@ fun LifeCardEditorScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("[${sec.sectionType}] ${sec.heading}", style = MaterialTheme.typography.labelLarge)
+                                    Text("[${app.faylumi.core.common.LocalizedLabels.sectionType(sec.sectionType)}] ${sec.heading}", style = MaterialTheme.typography.labelLarge)
                                     if (sec.bodyText.isNotBlank()) Text(sec.bodyText, style = MaterialTheme.typography.bodySmall)
                                 }
                                 IconButton(onClick = { sections.removeAt(idx) }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Remove section")
+                                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.lifecards_remove_section))
                                 }
                             }
                         }
@@ -290,21 +291,21 @@ fun LifeCardEditorScreen(
                                 FilterChip(
                                     selected = newSectionType == type,
                                     onClick = { newSectionType = type },
-                                    label = { Text(type) }
+                                    label = { Text(app.faylumi.core.common.LocalizedLabels.sectionType(type)) }
                                 )
                             }
                         }
                         OutlinedTextField(
                             value = newSectionHeading,
                             onValueChange = { newSectionHeading = it },
-                            label = { Text("Section heading / step") },
+                            label = { Text(stringResource(R.string.lifecards_section_heading)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
                             value = newSectionBody,
                             onValueChange = { newSectionBody = it },
-                            label = { Text("Details (optional)") },
+                            label = { Text(stringResource(R.string.label_details_optional)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -326,14 +327,14 @@ fun LifeCardEditorScreen(
                                 }
                             }
                         ) {
-                            Text("Add section")
+                            Text(stringResource(R.string.lifecards_add_section))
                         }
                     }
 
                     OutlinedTextField(
                         value = notes,
                         onValueChange = { notes = it },
-                        label = { Text("Extra notes") },
+                        label = { Text(stringResource(R.string.label_extra_notes)) },
                         minLines = 3,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -349,7 +350,7 @@ fun LifeCardEditorScreen(
                         Button(
                             onClick = {
                                 when (val valid = FaylumiLogic.requireNonBlank(title, "Title", 160)) {
-                                    is ValidationResult.Invalid -> errorMessage = valid.message
+                                    is ValidationResult.Invalid -> errorMessage = if (title.isBlank()) errTitleReq else valid.message
                                     ValidationResult.Valid -> {
                                         errorMessage = null
                                         scope.launch {

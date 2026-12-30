@@ -32,18 +32,134 @@
     <string name="action_unarchive">पुनर्स्थापित करें</string>
     <string name="action_favorite">पसंदीदा</string>
     <string name="action_pin">पिन करें</string>
+    <string name="action_unpin">पिन हटाएँ</string>
     <string name="action_reset">रीसेट करें</string>
     <string name="action_export">JSON निर्यात</string>
     <string name="action_import">JSON आयात</string>
     <string name="action_clear_all">सभी स्थानीय डेटा हटाएँ</string>
     <string name="action_close">बंद करें</string>
+    <string name="action_done">पूर्ण</string>
+    <string name="action_open">खोलें</string>
+    <string name="action_prev">पिछला</string>
+    <string name="action_next">अगला</string>
+    <string name="action_shuffle">मिलाएँ</string>
+    <string name="action_start">शुरू करें</string>
+    <string name="action_see_all">सभी देखें</string>
+    <string name="action_copy_json">JSON कॉपी करें</string>
 
-    <!-- Common states -->
+    <!-- Common labels & states -->
     <string name="loading_default">लोड हो रहा है…</string>
     <string name="error_generic_title">कुछ गलत हो गया</string>
     <string name="error_generic_message">कृपया थोड़ी देर बाद फिर प्रयास करें।</string>
     <string name="confirm_delete_title">हटाने की पुष्टि करें</string>
     <string name="confirm_delete_body">क्या आप \"%1$s\" को स्थायी रूप से हटाना चाहते हैं?</string>
+    <string name="label_title_required">शीर्षक *</string>
+    <string name="label_name_title_required">नाम / शीर्षक *</string>
+    <string name="label_description">विवरण</string>
+    <string name="label_details">जानकारी</string>
+    <string name="label_details_optional">जानकारी (वैकल्पिक)</string>
+    <string name="label_notes">नोट्स</string>
+    <string name="label_extra_notes">अतिरिक्त नोट्स</string>
+    <string name="label_category">श्रेणी</string>
+    <string name="label_date_format">तारीख (yyyy-MM-dd)</string>
+    <string name="label_due_date_format">अंतिम तारीख (yyyy-MM-dd)</string>
+    <string name="label_time_format">समय (HH:mm)</string>
+    <string name="label_optional_date_format">वैकल्पिक तारीख (yyyy-MM-dd)</string>
+    <string name="label_month_format">महीना (yyyy-MM)</string>
+    <string name="label_quantity">मात्रा / संख्या</string>
+    <string name="label_checklist">चेकलिस्ट</string>
+    <string name="label_tags_comma">टैग्स (कॉमा लगाकर लिखें)</string>
+    <string name="label_tags_prefix">टैग्स: %1$s</string>
+    <string name="label_date_prefix">तारीख: %1$s</string>
+    <string name="label_pinned">पिन किया हुआ</string>
+    <string name="label_not_set">तय नहीं</string>
+    <string name="label_store_na">दुकान का नाम नहीं</string>
+    <string name="label_true">सही</string>
+    <string name="label_false">गलत</string>
+    <string name="filter_all">सभी</string>
+    <string name="err_title_required">शीर्षक लिखना ज़रूरी है।</string>
+    <string name="err_valid_title_amount">सही शीर्षक और धनात्मक राशि दर्ज करें।</string>
+    <string name="err_date_time_format">yyyy-MM-dd और HH:mm प्रारूप का उपयोग करें।</string>
+
+    <!-- Presets: categories, locations, colors, enums -->
+    <string name="cat_personal">व्यक्तिगत</string>
+    <string name="cat_home">घर</string>
+    <string name="cat_learning">सीखना</string>
+    <string name="cat_work">काम</string>
+    <string name="cat_travel">यात्रा</string>
+    <string name="cat_food">भोजन</string>
+    <string name="cat_health_safety">स्वास्थ्य और सुरक्षा</string>
+    <string name="cat_technology">टेक्नोलॉजी</string>
+    <string name="cat_other">अन्य</string>
+    <string name="cat_general">सामान्य</string>
+
+    <string name="loc_kitchen">रसोई</string>
+    <string name="loc_bedroom">बेडरूम</string>
+    <string name="loc_living_room">बैठक</string>
+    <string name="loc_bathroom">बाथरूम</string>
+    <string name="loc_cupboard">अलमारी</string>
+    <string name="loc_store_room">स्टोर रूम</string>
+    <string name="loc_office">दफ़्तर</string>
+    <string name="loc_bag">बैग</string>
+
+    <string name="color_teal">हरा-नीला</string>
+    <string name="color_peach">आड़ू रंग</string>
+    <string name="color_yellow">पीला</string>
+    <string name="color_lavender">लैवेंडर</string>
+    <string name="color_deep_teal">गहरा टील</string>
+
+    <string name="priority_low">कम</string>
+    <string name="priority_medium">मध्यम</string>
+    <string name="priority_high">उच्च</string>
+    <string name="repeat_none">एक बार</string>
+    <string name="repeat_daily">रोज़ाना</string>
+    <string name="repeat_weekly">साप्ताहिक</string>
+    <string name="repeat_monthly">मासिक</string>
+    <string name="repeat_quarterly">तिमाही</string>
+
+    <string name="type_note">नोट</string>
+    <string name="type_idea">विचार</string>
+    <string name="type_bookmark">बुकमार्क</string>
+    <string name="type_doc_ref">दस्तावेज़</string>
+    <string name="sec_text">टेक्स्ट</string>
+    <string name="sec_heading">शीर्षक</string>
+    <string name="sec_numbered">क्रमांकित</string>
+    <string name="sec_divider">विभाजक</string>
+
+    <!-- Built-in template names & descriptions -->
+    <string name="tpl_daily_routine_title">दैनिक दिनचर्या</string>
+    <string name="tpl_daily_routine_desc">सुबह और शाम की शांत चेकलिस्ट।</string>
+    <string name="tpl_weekly_plan_title">साप्ताहिक योजना</string>
+    <string name="tpl_weekly_plan_desc">सप्ताह के लक्ष्य, काम और रिमाइंडर देखें।</string>
+    <string name="tpl_shopping_title">खरीदारी सूची</string>
+    <string name="tpl_shopping_desc">बार-बार उपयोग के लिए राशन और ज़रूरी सामान की सूची।</string>
+    <string name="tpl_travel_packing_title">यात्रा पैकिंग</string>
+    <string name="tpl_travel_packing_desc">दस्तावेज़ भूले बिना ज़रूरी सामान पैक करें।</string>
+    <string name="tpl_study_session_title">अध्ययन सत्र</string>
+    <string name="tpl_study_session_desc">एकाग्र अभ्यास और दोहराव की योजना बनाएँ।</string>
+    <string name="tpl_home_cleaning_title">घर की सफ़ाई</string>
+    <string name="tpl_home_cleaning_desc">हर कमरे के लिए सफ़ाई चेकलिस्ट।</string>
+    <string name="tpl_project_plan_title">प्रोजेक्ट योजना</string>
+    <string name="tpl_project_plan_desc">किसी भी प्रोजेक्ट को आसान चरणों में बाँटें।</string>
+    <string name="tpl_recipe_title">खाना बनाने की विधि</string>
+    <string name="tpl_recipe_desc">सामग्री और बनाने के चरण सहेजें।</string>
+    <string name="tpl_device_maintenance_title">फ़ोन देखभाल</string>
+    <string name="tpl_device_maintenance_desc">सरल ऑफ़लाइन बैकअप और सफ़ाई के चरण।</string>
+
+    <!-- Attachments -->
+    <string name="attach_default">फ़ोटो / PDF / फ़ाइल जोड़ें</string>
+    <string name="attach_replace">फ़ाइल बदलें</string>
+    <string name="attach_remove">फ़ाइल हटाएँ</string>
+    <string name="attach_preview_cd">संलग्न फ़ोटो पूर्वावलोकन</string>
+    <string name="attach_error_add">फ़ाइल नहीं जोड़ी जा सकी।</string>
+    <string name="attach_error_open">फ़ाइल नहीं खुल सकी।</string>
+    <string name="attach_card">फ़ोटो / PDF / दस्तावेज़ जोड़ें</string>
+    <string name="attach_note">दस्तावेज़ / फ़ोटो जोड़ें</string>
+    <string name="attach_item">सामान की फ़ोटो / बिल जोड़ें</string>
+    <string name="attach_warranty">रसीद / वारंटी PDF जोड़ें</string>
+    <string name="attach_maintenance">सर्विस बिल / मैनुअल जोड़ें</string>
+    <string name="attach_ticket">टिकट / बोर्डिंग पास जोड़ें</string>
+    <string name="attach_safety">पहचान पत्र / बीमा / PDF जोड़ें</string>
 
     <!-- Notifications -->
     <string name="notification_channel_reminders">फ़ायलुमी रिमाइंडर</string>
@@ -68,11 +184,31 @@
     <string name="lifecards_templates">प्रारंभिक टेम्पलेट</string>
     <string name="lifecards_active">सक्रिय</string>
     <string name="lifecards_archived">संग्रहीत</string>
+    <string name="lifecards_filter_hint">लाइफ़ कार्ड खोजें…</string>
+    <string name="lifecards_not_found_title">कार्ड नहीं मिला</string>
+    <string name="lifecards_not_found_body">हो सकता है इसे हटा दिया गया हो।</string>
+    <string name="lifecards_cover_color">कवर का रंग</string>
+    <string name="lifecards_checklist_items">चेकलिस्ट आइटम</string>
+    <string name="lifecards_add_checklist_item">चेकलिस्ट आइटम जोड़ें</string>
+    <string name="lifecards_remove_item">आइटम हटाएँ</string>
+    <string name="lifecards_sections_title">अनुभाग और निर्देश</string>
+    <string name="lifecards_remove_section">अनुभाग हटाएँ</string>
+    <string name="lifecards_section_heading">अनुभाग शीर्षक / चरण</string>
+    <string name="lifecards_add_section">अनुभाग जोड़ें</string>
+    <string name="lifecards_share_preview_title">साझा पूर्वावलोकन (निजी डेटा शामिल नहीं)</string>
+    <string name="lifecards_share_preview_body">केवल यह लाइफ़ कार्ड, इसके अनुभाग और चेकलिस्ट शामिल हैं। व्यक्तिगत रिकॉर्ड्स और सुरक्षा जानकारी शामिल नहीं की गई है।</string>
 
     <!-- Quick Capture -->
     <string name="capture_title">त्वरित नोट</string>
     <string name="capture_saved">फ़ायलुमी में स्थानीय रूप से सहेजा गया।</string>
     <string name="capture_draft_note">ड्राफ्ट इस डिवाइस पर स्वतः सहेजा जाता है।</string>
+    <string name="capture_opt_note">नोट</string>
+    <string name="capture_opt_task">कार्य</string>
+    <string name="capture_opt_list">सूची</string>
+    <string name="capture_opt_remind">रिमाइंडर</string>
+    <string name="capture_opt_idea">विचार</string>
+    <string name="capture_opt_card">कार्ड</string>
+    <string name="capture_items_lines">आइटम (हर पंक्ति में एक)</string>
 
     <!-- Organize -->
     <string name="organize_tab_tasks">कार्य</string>
@@ -81,16 +217,226 @@
     <string name="organize_tab_calendar">कैलेंडर</string>
     <string name="organize_empty_title">अभी कुछ निर्धारित नहीं है</string>
     <string name="organize_empty_body">व्यवस्थित रहने के लिए कोई कार्य, रिमाइंडर या रूटीन जोड़ें।</string>
+    <string name="organize_add_task">कार्य जोड़ें</string>
+    <string name="organize_new_task">नया कार्य</string>
+    <string name="organize_edit_task">कार्य संपादित करें</string>
+    <string name="organize_add_reminder">रिमाइंडर जोड़ें</string>
+    <string name="organize_new_reminder">नया रिमाइंडर</string>
+    <string name="organize_edit_reminder">रिमाइंडर संपादित करें</string>
+    <string name="organize_no_reminders_title">अभी कोई रिमाइंडर नहीं</string>
+    <string name="organize_no_reminders_body">दोहराव विकल्प के साथ स्थानीय ऑफ़लाइन अलर्ट सेट करें।</string>
+    <string name="organize_enable_notifications">सूचनाएँ चालू करें</string>
+    <string name="organize_message">संदेश</string>
+    <string name="organize_add_routine">रूटीन जोड़ें</string>
+    <string name="organize_new_routine">नया रूटीन</string>
+    <string name="organize_edit_routine">रूटीन संपादित करें</string>
+    <string name="organize_no_routines_title">अभी कोई रूटीन नहीं</string>
+    <string name="organize_no_routines_body">सुबह, शाम या पढ़ाई जैसे बार-बार दोहराए जाने वाले क्रम बनाएँ।</string>
+    <string name="organize_routine_title_req">रूटीन का नाम *</string>
+    <string name="organize_steps_lines">चरण (हर पंक्ति में एक)</string>
+    <string name="organize_steps_complete">%1$d / %2$d चरण पूरे</string>
+    <string name="organize_selected_day">चुना गया दिन: %1$s</string>
+    <string name="organize_no_day_items">इस दिन कोई कार्य या रिमाइंडर नहीं है।</string>
+    <string name="organize_day_task">• कार्य: %1$s</string>
+    <string name="organize_day_reminder">• रिमाइंडर: %1$s</string>
     <string name="reminder_permission_note">स्थानीय रिमाइंडर अलर्ट पाने के लिए सूचना अनुमति दें। बैटरी बचाने हेतु समय थोड़ा बदल सकता है।</string>
+    <string name="cal_mon">सो</string>
+    <string name="cal_tue">मं</string>
+    <string name="cal_wed">बु</string>
+    <string name="cal_thu">गु</string>
+    <string name="cal_fri">शु</string>
+    <string name="cal_sat">श</string>
+    <string name="cal_sun">र</string>
 
     <!-- Library -->
     <string name="library_search_hint">वह क्या था? नोट्स और कार्ड्स खोजें…</string>
     <string name="library_empty_title">आपकी लाइब्रेरी खाली है</string>
     <string name="library_empty_body">नोट्स, विचार, बुकमार्क, दस्तावेज़ संदर्भ और लाइफ़ कार्ड्स यहाँ दिखाई देंगे।</string>
+    <string name="library_saved_notes">सहेजे गए नोट्स और संदर्भ</string>
+    <string name="library_add_note">नोट जोड़ें</string>
+    <string name="library_new_note">नया नोट</string>
+    <string name="library_edit_note">नोट संपादित करें</string>
+    <string name="library_content">सामग्री</string>
+
+    <!-- Household -->
+    <string name="household_tab_items">सामान और जगह</string>
+    <string name="household_tab_warranties">वारंटी</string>
+    <string name="household_tab_maintenance">रखरखाव</string>
+    <string name="household_tab_shopping">खरीदारी</string>
+    <string name="household_empty_items_title">घर का कोई सामान नहीं</string>
+    <string name="household_empty_items_body">सामान का नाम, रखने की जगह और फ़ोटो या बिल सहेजें।</string>
+    <string name="household_empty_warranties_title">कोई वारंटी दर्ज नहीं</string>
+    <string name="household_empty_warranties_body">रसीद की फ़ोटो या वारंटी PDF ऑफ़लाइन जोड़ें।</string>
+    <string name="household_empty_maintenance_title">कोई रखरखाव कार्य नहीं</string>
+    <string name="household_empty_maintenance_body">घर की नियमित देखभाल और सर्विस बिल ट्रैक करें।</string>
+    <string name="household_empty_shopping_title">कोई खरीदारी सूची नहीं</string>
+    <string name="household_empty_shopping_body">राशन और घर के सामान की पुनः प्रयोज्य सूची बनाएँ।</string>
+    <string name="household_location_prefix">जगह: %1$s • %2$s</string>
+    <string name="household_ends_prefix">समाप्ति: %1$s • %2$s</string>
+    <string name="household_completed_count">%1$s • %2$d बार पूरा</string>
+    <string name="household_add_item_input">सामान जोड़ें</string>
+    <string name="household_where_kept">यह कहाँ रखा है?</string>
+    <string name="household_store_seller">दुकान / विक्रेता</string>
+    <string name="household_warranty_end">वारंटी समाप्ति तारीख (yyyy-MM-dd)</string>
+    <string name="household_repeat_hint">दोहराव (WEEKLY/MONTHLY/QUARTERLY)</string>
+    <string name="household_dlg_add_item">सामान और जगह जोड़ें</string>
+    <string name="household_dlg_edit_item">सामान और जगह संपादित करें</string>
+    <string name="household_dlg_add_warranty">वारंटी और रसीद जोड़ें</string>
+    <string name="household_dlg_edit_warranty">वारंटी और रसीद संपादित करें</string>
+    <string name="household_dlg_add_maintenance">रखरखाव कार्य जोड़ें</string>
+    <string name="household_dlg_edit_maintenance">रखरखाव कार्य संपादित करें</string>
+    <string name="household_dlg_add_list">नई खरीदारी सूची</string>
+    <string name="household_dlg_edit_list">खरीदारी सूची संपादित करें</string>
+    <string name="household_dlg_edit_shop_item">खरीदारी आइटम संपादित करें</string>
+    <string name="household_item_name_req">सामान का नाम *</string>
+
+    <!-- Personal Records -->
+    <string name="records_tab_expenses">खर्च</string>
+    <string name="records_tab_income">आय</string>
+    <string name="records_tab_budgets">बजट</string>
+    <string name="records_tab_goals">लक्ष्य</string>
+    <string name="records_summary_line">कुल आय: %1$s  •  कुल खर्च: %2$s</string>
+    <string name="records_empty_expenses_title">अभी कोई खर्च नहीं</string>
+    <string name="records_empty_expenses_body">रोज़मर्रा के खर्च स्थानीय रूप से दर्ज करें।</string>
+    <string name="records_empty_income_title">अभी कोई आय प्रविष्टि नहीं</string>
+    <string name="records_empty_income_body">अपनी आय के रिकॉर्ड साफ़-सुथरे ढंग से सहेजें।</string>
+    <string name="records_empty_budgets_title">अभी कोई बजट नहीं</string>
+    <string name="records_empty_budgets_body">मासिक सीमा तय करें और बची हुई राशि देखें।</string>
+    <string name="records_empty_goals_title">कोई बचत लक्ष्य नहीं</string>
+    <string name="records_empty_goals_body">आसान लक्ष्य बनाएँ और प्रगति ट्रैक करें।</string>
+    <string name="records_spent_of">%2$s में से %1$s खर्च</string>
+    <string name="records_remaining">शेष: %1$s</string>
+    <string name="records_dlg_add_expense">खर्च जोड़ें</string>
+    <string name="records_dlg_edit_expense">खर्च संपादित करें</string>
+    <string name="records_dlg_add_income">आय जोड़ें</string>
+    <string name="records_dlg_edit_income">आय संपादित करें</string>
+    <string name="records_dlg_add_budget">मासिक बजट जोड़ें</string>
+    <string name="records_dlg_edit_budget">मासिक बजट संपादित करें</string>
+    <string name="records_dlg_add_goal">बचत लक्ष्य जोड़ें</string>
+    <string name="records_dlg_edit_goal">बचत लक्ष्य संपादित करें</string>
+    <string name="records_desc_title_req">विवरण / शीर्षक *</string>
+    <string name="records_amount_req">राशि * (जैसे 250.50)</string>
+    <string name="records_target_amount_req">लक्ष्य राशि *</string>
+    <string name="records_current_saved">अभी तक बचाई राशि</string>
+
+    <!-- Learning -->
+    <string name="learn_tab_flashcards">फ़्लैशकार्ड</string>
+    <string name="learn_tab_quizzes">क्विज़</string>
+    <string name="learn_tab_vocab">शब्दावली</string>
+    <string name="learn_tab_sessions">सत्र</string>
+    <string name="learn_empty_fc_title">अभी कोई फ़्लैशकार्ड नहीं</string>
+    <string name="learn_empty_fc_body">ऑफ़लाइन अभ्यास के लिए प्रश्न/उत्तर कार्ड बनाएँ।</string>
+    <string name="learn_empty_quiz_title">अभी कोई क्विज़ नहीं</string>
+    <string name="learn_empty_quiz_body">अभ्यास के लिए त्वरित स्व-क्विज़ बनाएँ।</string>
+    <string name="learn_empty_vocab_title">कोई शब्दावली शब्द नहीं</string>
+    <string name="learn_empty_vocab_body">अपना व्यक्तिगत द्विभाषी या अध्ययन शब्दकोश बनाएँ।</string>
+    <string name="learn_empty_session_title">कोई अध्ययन सत्र नहीं</string>
+    <string name="learn_empty_session_body">पढ़ाई का समय और अवधि स्थानीय रूप से दर्ज करें।</string>
+    <string name="learn_study_mode">अध्ययन मोड (%1$d / %2$d)</string>
+    <string name="learn_answer_prefix">उत्तर: %1$s</string>
+    <string name="learn_tap_reveal">उत्तर देखने के लिए टैप करें</string>
+    <string name="learn_questions_count">%1$d प्रश्न</string>
+    <string name="learn_last_score"> • पिछला: %1$d/%2$d</string>
+    <string name="learn_add_tf_question">सही/गलत प्रश्न जोड़ें</string>
+    <string name="learn_correct_answer">सही उत्तर: %1$s</string>
+    <string name="learn_example_prefix">उदाहरण: %1$s</string>
+    <string name="learn_duration_min">%1$d मिनट</string>
+    <string name="learn_dlg_new_fc">नया फ़्लैशकार्ड</string>
+    <string name="learn_dlg_edit_fc">फ़्लैशकार्ड संपादित करें</string>
+    <string name="learn_dlg_new_quiz">नया क्विज़</string>
+    <string name="learn_dlg_edit_quiz">क्विज़ संपादित करें</string>
+    <string name="learn_dlg_new_vocab">नया शब्द जोड़ें</string>
+    <string name="learn_dlg_edit_vocab">शब्द संपादित करें</string>
+    <string name="learn_dlg_new_session">अध्ययन सत्र दर्ज करें</string>
+    <string name="learn_dlg_edit_session">अध्ययन सत्र संपादित करें</string>
+    <string name="learn_question_req">प्रश्न *</string>
+    <string name="learn_quiz_title_req">क्विज़ का नाम *</string>
+    <string name="learn_word_req">शब्द *</string>
+    <string name="learn_answer_req">उत्तर *</string>
+    <string name="learn_meaning_req">अर्थ *</string>
+    <string name="learn_subject">विषय</string>
+    <string name="learn_example_opt">उदाहरण (वैकल्पिक)</string>
+    <string name="learn_duration_hint">अवधि मिनट में (30)</string>
+
+    <!-- Voice Tools -->
+    <string name="voice_tts_ready">TTS इंजन स्थिति: %1$s</string>
+    <string name="voice_yes">तैयार</string>
+    <string name="voice_tts_unavail">अनुपलब्ध / शुरू हो रहा है</string>
+    <string name="voice_stt_status">डिवाइस स्पीच पहचान: %1$s</string>
+    <string name="voice_stt_avail">उपलब्ध (फ़ोन सेटिंग्स में ऑफ़लाइन भाषा पैक जाँचें)</string>
+    <string name="voice_stt_unavail">उपलब्ध नहीं — टेक्स्ट लिखकर उपयोग करें</string>
+    <string name="voice_input_label">यहाँ बोलें या टाइप करें</string>
+    <string name="voice_read_aloud">पढ़कर सुनाएँ</string>
+    <string name="voice_dictate">बोलकर लिखें</string>
+    <string name="voice_save_note">टेक्स्ट को लाइब्रेरी में नोट सहेजें</string>
+    <string name="voice_mic_granted">माइक्रोफ़ोन अनुमति मिल गई।</string>
+    <string name="voice_mic_denied">माइक्रोफ़ोन अनुमति नहीं मिली — टेक्स्ट इनपुट हमेशा काम करता है।</string>
+    <string name="voice_captured">डिवाइस स्पीच पहचान से लिखा गया।</string>
+    <string name="voice_tts_prompt">टेक्स्ट लिखें और जाँचें कि डिवाइस TTS तैयार है।</string>
+    <string name="voice_reading">डिवाइस TTS से पढ़कर सुनाया जा रहा है।</string>
+    <string name="voice_stt_missing">इस डिवाइस पर स्पीच पहचान उपलब्ध नहीं है।</string>
+    <string name="voice_stt_error">स्पीच पहचान शुरू नहीं हो सकी।</string>
+    <string name="voice_saved_library">लाइब्रेरी में सहेजा गया।</string>
+
+    <!-- Family Space -->
+    <string name="family_info">केवल स्थानीय, आपके द्वारा शुरू किया गया साझाकरण। किसी भी लाइफ़ कार्ड को खोलें → साझा करें दबाएँ और सत्यापित JSON कॉपी करें (निजी रिकॉर्ड्स, सुरक्षा जानकारी और स्थानीय फ़ाइलें शामिल नहीं होतीं)।</string>
+    <string name="family_import_title">साझा किया गया लाइफ़ कार्ड आयात करें</string>
+    <string name="family_paste_label">साझा फ़ायलुमी JSON पेस्ट करें</string>
+    <string name="family_validate_preview">जाँचें और पूर्वावलोकन देखें</string>
+    <string name="family_rejected">अस्वीकृत: %1$s</string>
+    <string name="family_preview_title">साझा लाइफ़ कार्ड आयात करें?</string>
+    <string name="family_preview_body">शीर्षक: %1$s\nअनुभाग: %2$d\nचेकलिस्ट आइटम: %3$d\n\nकोई निजी फ़ाइल या बाहरी लिंक आयात नहीं किया जाएगा।</string>
+    <string name="family_approve_import">आयात स्वीकार करें</string>
+    <string name="family_imported_ok">सुरक्षित रूप से आयात किया गया।</string>
+
+    <!-- Travel -->
+    <string name="travel_empty_title">अभी कोई यात्रा नहीं</string>
+    <string name="travel_empty_body">पैकिंग सूची, यात्रा योजना और टिकट ऑफ़लाइन सहेजें।</string>
+    <string name="travel_itinerary_prefix">यात्रा क्रम: %1$s</string>
+    <string name="travel_reservations_prefix">बुकिंग जानकारी: %1$s</string>
+    <string name="travel_add_packing">पैकिंग/दस्तावेज़ आइटम जोड़ें</string>
+    <string name="travel_new_trip">नई यात्रा</string>
+    <string name="travel_dlg_new">नई यात्रा योजना</string>
+    <string name="travel_dlg_edit">यात्रा योजना संपादित करें</string>
+    <string name="travel_trip_title_req">यात्रा का नाम *</string>
+    <string name="travel_destination">गंतव्य</string>
+    <string name="travel_start_date">शुरुआती तारीख (yyyy-MM-dd)</string>
+    <string name="travel_end_date">अंतिम तारीख (yyyy-MM-dd)</string>
+    <string name="travel_itinerary_notes">यात्रा क्रम नोट्स</string>
+    <string name="travel_reservation_notes">बुकिंग नोट्स</string>
+
+    <!-- Safety -->
+    <string name="safety_tab_contacts">संपर्क</string>
+    <string name="safety_tab_docs">निर्देश और दस्तावेज़</string>
+    <string name="safety_empty_contacts_title">कोई आपातकालीन संपर्क नहीं</string>
+    <string name="safety_empty_contacts_body">भरोसेमंद परिवार और व्यक्तिगत फ़ोन नंबर ऑफ़लाइन सहेजें।</string>
+    <string name="safety_empty_docs_title">अभी कोई सुरक्षा नोट नहीं</string>
+    <string name="safety_empty_docs_body">अपने निर्देश, चेकलिस्ट या ज़रूरी दस्तावेज़ सहेजें।</string>
+    <string name="safety_dlg_add_contact">संपर्क जोड़ें</string>
+    <string name="safety_dlg_edit_contact">संपर्क संपादित करें</string>
+    <string name="safety_dlg_add_info">सुरक्षा जानकारी / दस्तावेज़ जोड़ें</string>
+    <string name="safety_dlg_edit_info">सुरक्षा जानकारी / दस्तावेज़ संपादित करें</string>
+    <string name="safety_name_req">नाम *</string>
+    <string name="safety_phone_req">फ़ोन नंबर *</string>
+    <string name="safety_instructions_req">निर्देश / जानकारी *</string>
+    <string name="safety_relationship">संबंध</string>
+
+    <!-- Templates -->
+    <string name="templates_built_in">अंतर्निहित</string>
+    <string name="templates_custom">कस्टम</string>
+    <string name="templates_create_card">टेम्पलेट से लाइफ़ कार्ड बनाएँ</string>
+    <string name="templates_new">नया टेम्पलेट</string>
+    <string name="templates_dlg_create">टेम्पलेट बनाएँ</string>
+    <string name="templates_dlg_edit">टेम्पलेट संपादित करें</string>
+    <string name="templates_dlg_edit_copy">कस्टम कॉपी के रूप में संपादित करें</string>
+    <string name="templates_title_req">टेम्पलेट का नाम *</string>
+    <string name="templates_blocks_lines">चेकलिस्ट आइटम (हर पंक्ति में एक)</string>
 
     <!-- More & Modules -->
     <string name="more_section_tools">रोज़मर्रा के उपकरण</string>
     <string name="more_section_app">ऐप और सेटिंग्स</string>
+    <string name="more_settings_subtitle">थीम, मोड, भाषा, टेक्स्ट का आकार</string>
+    <string name="more_data_subtitle">एकल-फ़ाइल Google Drive बैकअप और पुनर्स्थापना</string>
     <string name="module_household">घर प्रबंधन</string>
     <string name="module_household_desc">सामान सूची, वारंटी, रखरखाव, खरीदारी सूची</string>
     <string name="module_records">व्यक्तिगत रिकॉर्ड</string>
@@ -108,7 +454,7 @@
     <string name="module_templates">टेम्पलेट स्टूडियो</string>
     <string name="module_templates_desc">पुनः प्रयोज्य टेम्पलेट बनाएँ और लाइफ़ कार्ड बनाएँ</string>
 
-    <!-- Settings / Appearance / Privacy / About -->
+    <!-- Settings / Data / Privacy / About -->
     <string name="more_appearance_title">रूप-रंग</string>
     <string name="more_appearance_subtitle">लाइट, डार्क या सिस्टम थीम चुनें।</string>
     <string name="more_mode_title">इंटरफ़ेस मोड</string>
@@ -121,6 +467,39 @@
     <string name="more_privacy_subtitle">कोई इंटरनेट अनुमति नहीं, कोई विज्ञापन नहीं, कोई स्वचालित अपलोड नहीं।</string>
     <string name="more_about_title">फ़ायलुमी के बारे में</string>
     <string name="more_about_subtitle">संस्करण %1$s • MIT लाइसेंस</string>
+    <string name="settings_dashboard_custom">डैशबोर्ड अनुकूलन</string>
+    <string name="settings_show_completed">होम पर पूरे हुए कार्य दिखाएँ</string>
+    <string name="density_compact">सघन</string>
+    <string name="density_comfortable">आरामदायक</string>
+
+    <string name="data_drive_title">Google Drive बैकअप और पुनर्स्थापना</string>
+    <string name="data_drive_desc">Android फ़ाइल पिकर से एक बार Google Drive चुनकर केवल एक फ़ाइल (faylumi-backup.json) बनाएँ। फ़ायलुमी उसी फ़ाइल को हर बार अपडेट करता है ताकि Drive में डुप्लिकेट फ़ाइलें न बनें। नए फ़ोन पर वही फ़ाइल जोड़कर पूरा डेटा वापस लाएँ।</string>
+    <string name="data_not_updated">अभी अपडेट नहीं हुआ</string>
+    <string name="data_linked_file">जुड़ी फ़ाइल: %1$s</string>
+    <string name="data_last_updated">अंतिम अपडेट: %1$s</string>
+    <string name="data_update_now">अभी Drive में बैकअप अपडेट करें</string>
+    <string name="data_restore_linked">जुड़ी हुई Drive फ़ाइल से वापस लाएँ</string>
+    <string name="data_unlink">फ़ाइल अलग करें</string>
+    <string name="data_create_drive">Drive में एकल बैकअप फ़ाइल बनाएँ</string>
+    <string name="data_link_drive">मौजूदा Drive बैकअप फ़ाइल जोड़ें</string>
+    <string name="data_drive_privacy">ऑफ़लाइन गोपनीयता: फ़ायलुमी INTERNET अनुमति या Google लॉगिन माँगने के बजाय Android फ़ाइल पिकर का उपयोग करता है।</string>
+    <string name="data_oneoff_title">एक बार का JSON निर्यात / आयात</string>
+    <string name="data_oneoff_desc">सभी श्रेणियाँ, लाइफ़ कार्ड्स, नोट्स, कार्य, रिमाइंडर, रूटीन, घर रिकॉर्ड्स, वित्तीय रिकॉर्ड्स, अध्ययन, यात्रा, सुरक्षा और कस्टम टेम्पलेट निर्यात करता है।</string>
+    <string name="data_delete_title">स्थानीय डेटा हटाएँ</string>
+    <string name="data_delete_desc">इस डिवाइस का सारा डेटा स्थायी रूप से हटाकर डिफ़ॉल्ट श्रेणियाँ और टेम्पलेट वापस लाता है।</string>
+    <string name="data_delete_confirm_msg">यदि आपके पास बैकअप फ़ाइल नहीं है तो इसे वापस नहीं लाया जा सकता।</string>
+    <string name="data_updated_ok">\"%1$s\" को उसी स्थान पर अपडेट किया गया (कोई नई फ़ाइल नहीं बनी)।</string>
+    <string name="data_backup_failed">बैकअप विफल: %1$s</string>
+    <string name="data_read_failed">बैकअप फ़ाइल नहीं पढ़ी जा सकी: %1$s</string>
+    <string name="data_invalid">अमान्य बैकअप: %1$s</string>
+    <string name="data_unlinked">फ़ाइल अलग की गई (Drive से फ़ाइल नहीं हटाई गई है)।</string>
+    <string name="data_restore_preview_title">पुनर्स्थापना पूर्वावलोकन</string>
+    <string name="data_restore_preview_body">स्कीमा v%1$d\nलाइफ़ कार्ड्स: %2$d\nनोट्स: %3$d\nकार्य: %4$d\nरिमाइंडर: %5$d\nरूटीन: %6$d\nअन्य मॉड्यूल: %7$d\n\nडेटाबेस लेनदेन के भीतर ID द्वारा सुरक्षित रूप से जोड़ा जाएगा।</string>
+    <string name="data_confirm_restore">पुनर्स्थापना की पुष्टि करें</string>
+    <string name="data_restored_ok">%1$d रिकॉर्ड्स सुरक्षित रूप से वापस आ गए।</string>
+    <string name="data_restore_failed">पुनर्स्थापना विफल: %1$s</string>
+    <string name="data_all_deleted">सभी स्थानीय डेटा हटा दिए गए।</string>
+    <string name="about_stack">Kotlin, Jetpack Compose, Material 3, Room, DataStore और WorkManager के साथ निर्मित। पूरी तरह ऑफ़लाइन-फ़र्स्ट।</string>
 
     <string name="theme_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="theme_light">लाइट</string>

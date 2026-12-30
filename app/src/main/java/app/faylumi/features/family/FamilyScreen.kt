@@ -44,6 +44,8 @@ fun FamilyScreen(
     var rawPayload by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var pendingImport by remember { mutableStateOf<SharedCardPayload?>(null) }
+    val importedOkMsg = stringResource(R.string.family_imported_ok)
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Column(modifier = modifier.fillMaxSize()) {
         FaylumiSubTopBar(title = stringResource(R.string.module_family), onBack = onBack)
@@ -52,18 +54,18 @@ fun FamilyScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     FaylumiCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                         Text(
-                            "Local, user-initiated sharing only. Open any Life Card → tap Share to copy a validated JSON snippet that excludes personal records, safety info, and local file paths.",
+                            stringResource(R.string.family_info),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
 
                     FaylumiCard {
-                        Text("Import a shared Life Card", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.family_import_title), style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(6.dp))
                         OutlinedTextField(
                             value = rawPayload,
                             onValueChange = { rawPayload = it },
-                            label = { Text("Paste shared Faylumi JSON payload") },
+                            label = { Text(stringResource(R.string.family_paste_label)) },
                             minLines = 5,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -72,13 +74,13 @@ fun FamilyScreen(
                             onClick = {
                                 val res = container.backupManager.decodeAndValidateSharedCard(rawPayload)
                                 if (res.isFailure) {
-                                    status = "Rejected: ${res.exceptionOrNull()?.message}"
+                                    status = context.getString(R.string.family_rejected, res.exceptionOrNull()?.message.orEmpty())
                                 } else {
                                     pendingImport = res.getOrThrow()
                                 }
                             },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Validate & preview") }
+                        ) { Text(stringResource(R.string.family_validate_preview)) }
                     }
 
                     status?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium) }
@@ -90,13 +92,15 @@ fun FamilyScreen(
     pendingImport?.let { payload ->
         AlertDialog(
             onDismissRequest = { pendingImport = null },
-            title = { Text("Import shared Life Card?") },
+            title = { Text(stringResource(R.string.family_preview_title)) },
             text = {
                 Text(
-                    "Title: ${payload.card.title}\n" +
-                        "Sections: ${payload.sections.size}\n" +
-                        "Checklist items: ${payload.checklist.size}\n\n" +
-                        "No private files or remote links are imported."
+                    stringResource(
+                        R.string.family_preview_body,
+                        payload.card.title,
+                        payload.sections.size,
+                        payload.checklist.size
+                    )
                 )
             },
             confirmButton = {
@@ -111,10 +115,10 @@ fun FamilyScreen(
                             checklist = payload.checklist.map { it.copy(id = UUID.randomUUID().toString(), cardId = safeNewId) }
                         )
                         rawPayload = ""
-                        status = "Imported safely."
+                        status = importedOkMsg
                         onOpenCard(safeNewId)
                     }
-                }) { Text("Approve import") }
+                }) { Text(stringResource(R.string.family_approve_import)) }
             },
             dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(stringResource(R.string.action_cancel)) } }
         )

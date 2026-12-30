@@ -115,7 +115,7 @@ fun LibraryScreen(
                                 FilterChip(
                                     selected = filterType == t,
                                     onClick = { filterType = t },
-                                    label = { Text(t.replace('_', ' ')) }
+                                    label = { Text(app.faylumi.core.common.LocalizedLabels.noteType(t)) }
                                 )
                             }
                         }
@@ -138,7 +138,7 @@ fun LibraryScreen(
             if (matchingCards.isNotEmpty()) {
                 item {
                     FaylumiPageContainer {
-                        Text("Life Cards", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.nav_life_cards), style = MaterialTheme.typography.titleMedium)
                     }
                 }
                 items(matchingCards, key = { "card_${it.id}" }) { card ->
@@ -156,7 +156,7 @@ fun LibraryScreen(
             if (matchingNotes.isNotEmpty()) {
                 item {
                     FaylumiPageContainer {
-                        Text("Saved Notes & References", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.library_saved_notes), style = MaterialTheme.typography.titleMedium)
                     }
                 }
                 items(matchingNotes, key = { "note_${it.id}" }) { note ->
@@ -169,7 +169,7 @@ fun LibraryScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(note.title, style = MaterialTheme.typography.titleMedium)
-                                    Text(note.noteType, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    Text(app.faylumi.core.common.LocalizedLabels.noteType(note.noteType), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                 }
                                 Row {
                                     IconButton(onClick = { scope.launch { repo.saveNote(note.copy(isFavorite = !note.isFavorite)) } }) {
@@ -190,7 +190,7 @@ fun LibraryScreen(
                                 Text(note.body, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
                             }
                             if (note.tagsCsv.isNotBlank()) {
-                                Text("Tags: ${note.tagsCsv}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.label_tags_prefix, note.tagsCsv), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (!note.uriOrRef.isNullOrBlank()) {
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -215,7 +215,7 @@ fun LibraryScreen(
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = "Add note")
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.library_add_note))
         }
     }
 
@@ -251,6 +251,7 @@ private fun NoteEditorDialog(
     onSave: (NoteEntity) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val errTitleReq = stringResource(R.string.err_title_required)
     var title by remember { mutableStateOf(initial?.title.orEmpty()) }
     var body by remember { mutableStateOf(initial?.body.orEmpty()) }
     var type by remember { mutableStateOf(initial?.noteType ?: "NOTE") }
@@ -260,7 +261,7 @@ private fun NoteEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "New note" else "Edit note") },
+        title = { Text(stringResource(if (initial == null) R.string.library_new_note else R.string.library_edit_note)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
@@ -268,17 +269,17 @@ private fun NoteEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf("NOTE", "IDEA", "BOOKMARK", "DOC_REF").forEach { t ->
-                        FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t) })
+                        FilterChip(selected = type == t, onClick = { type = t }, label = { Text(app.faylumi.core.common.LocalizedLabels.noteType(t)) })
                     }
                 }
-                OutlinedTextField(value = title, onValueChange = { title = it; error = null }, label = { Text("Title *") }, singleLine = true)
-                OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Content") }, minLines = 3)
-                OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text("Tags (comma separated)") }, singleLine = true)
+                OutlinedTextField(value = title, onValueChange = { title = it; error = null }, label = { Text(stringResource(R.string.label_title_required)) }, singleLine = true)
+                OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text(stringResource(R.string.library_content)) }, minLines = 3)
+                OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text(stringResource(R.string.label_tags_comma)) }, singleLine = true)
                 app.faylumi.design.components.AttachmentPickerRow(
                     fileStorage = fileStorage,
                     attachmentPath = attachmentPath,
                     onChanged = { attachmentPath = it },
-                    label = "Attach document / photo"
+                    label = stringResource(R.string.attach_note)
                 )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
@@ -286,7 +287,7 @@ private fun NoteEditorDialog(
         confirmButton = {
             TextButton(onClick = {
                 if (title.isBlank()) {
-                    error = "Title is required."
+                    error = errTitleReq
                 } else {
                     val now = System.currentTimeMillis()
                     onSave(

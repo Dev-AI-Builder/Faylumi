@@ -70,9 +70,11 @@ fun TemplatesScreen(
                         FaylumiCard {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(tpl.title, style = MaterialTheme.typography.titleMedium)
-                                    Text("${tpl.categoryName}" + if (tpl.isBuiltIn) " • Built-in" else " • Custom", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                    if (tpl.description.isNotBlank()) Text(tpl.description, style = MaterialTheme.typography.bodySmall)
+                                    Text(app.faylumi.core.common.LocalizedLabels.templateTitle(tpl.id, tpl.title), style = MaterialTheme.typography.titleMedium)
+                                    val catText = app.faylumi.core.common.LocalizedLabels.category(tpl.categoryName)
+                                    val kindText = stringResource(if (tpl.isBuiltIn) R.string.templates_built_in else R.string.templates_custom)
+                                    Text("$catText • $kindText", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    if (tpl.description.isNotBlank()) Text(app.faylumi.core.common.LocalizedLabels.templateDesc(tpl.id, tpl.description), style = MaterialTheme.typography.bodySmall)
                                 }
                                 IconButton(onClick = { editingTemplate = tpl; editingBlocks = blocks; showCreate = true }) {
                                     Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
@@ -89,7 +91,7 @@ fun TemplatesScreen(
                                     val newCardId = repo.createCardFromTemplate(tpl.id)
                                     if (newCardId != null) onOpenCard(newCardId)
                                 }
-                            }) { Text("Create Life Card from template") }
+                            }) { Text(stringResource(R.string.templates_create_card)) }
                         }
                     }
                 }
@@ -101,7 +103,7 @@ fun TemplatesScreen(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
-        ) { Icon(Icons.Rounded.Add, contentDescription = "New template") }
+        ) { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.templates_new)) }
     }
 
     if (showCreate) {
@@ -114,18 +116,20 @@ fun TemplatesScreen(
             onDismissRequest = { showCreate = false; editingTemplate = null; editingBlocks = emptyList() },
             title = {
                 Text(
-                    when {
-                        editingTemplate == null -> "Create template"
-                        editingTemplate?.isBuiltIn == true -> "Edit as custom copy"
-                        else -> "Edit template"
-                    }
+                    stringResource(
+                        when {
+                            editingTemplate == null -> R.string.templates_dlg_create
+                            editingTemplate?.isBuiltIn == true -> R.string.templates_dlg_edit_copy
+                            else -> R.string.templates_dlg_edit
+                        }
+                    )
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Template title *") }, singleLine = true)
-                    OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Description") })
-                    OutlinedTextField(value = lines, onValueChange = { lines = it }, label = { Text("Checklist blocks (one per line)") }, minLines = 3)
+                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.templates_title_req)) }, singleLine = true)
+                    OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text(stringResource(R.string.label_description)) })
+                    OutlinedTextField(value = lines, onValueChange = { lines = it }, label = { Text(stringResource(R.string.templates_blocks_lines)) }, minLines = 3)
                 }
             },
             confirmButton = {

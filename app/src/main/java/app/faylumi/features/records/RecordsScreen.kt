@@ -89,10 +89,10 @@ fun RecordsScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             FaylumiSubTopBar(title = stringResource(R.string.module_records), onBack = onBack)
             ScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Expenses") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Income") })
-                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Budgets") })
-                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Goals") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.records_tab_expenses)) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.records_tab_income)) })
+                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.records_tab_budgets)) })
+                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(stringResource(R.string.records_tab_goals)) })
             }
             LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
@@ -102,7 +102,11 @@ fun RecordsScreen(
                                 Text(stringResource(R.string.records_disclaimer), style = MaterialTheme.typography.bodySmall)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    "Total income: ${FaylumiLogic.formatMoneyMinor(totalIncome)}  •  Total expenses: ${FaylumiLogic.formatMoneyMinor(totalSpent)}",
+                                    stringResource(
+                                        R.string.records_summary_line,
+                                        FaylumiLogic.formatMoneyMinor(totalIncome),
+                                        FaylumiLogic.formatMoneyMinor(totalSpent)
+                                    ),
                                     style = MaterialTheme.typography.labelLarge
                                 )
                             }
@@ -111,14 +115,14 @@ fun RecordsScreen(
                 }
                 when (tab) {
                     0 -> if (expenses.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No expenses yet", "Record everyday spending locally.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.records_empty_expenses_title), stringResource(R.string.records_empty_expenses_body)) }
                     } else items(expenses, key = { it.id }) { e ->
                         FaylumiPageContainer {
                             FaylumiCard {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(e.description, style = MaterialTheme.typography.titleMedium)
-                                        Text("${e.category} • ${e.date}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("${app.faylumi.core.common.LocalizedLabels.category(e.category)} • ${e.date}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Text(FaylumiLogic.formatMoneyMinor(e.amountMinor, e.currencyCode), style = MaterialTheme.typography.titleMedium)
                                     IconButton(onClick = { clearEditing(); editingExpense = e; showAdd = true }) {
@@ -132,14 +136,14 @@ fun RecordsScreen(
                         }
                     }
                     1 -> if (income.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No income entries", "Log local income records cleanly.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.records_empty_income_title), stringResource(R.string.records_empty_income_body)) }
                     } else items(income, key = { it.id }) { inc ->
                         FaylumiPageContainer {
                             FaylumiCard {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(inc.description, style = MaterialTheme.typography.titleMedium)
-                                        Text("${inc.category} • ${inc.date}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("${app.faylumi.core.common.LocalizedLabels.category(inc.category)} • ${inc.date}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Text(FaylumiLogic.formatMoneyMinor(inc.amountMinor, inc.currencyCode), style = MaterialTheme.typography.titleMedium)
                                     IconButton(onClick = { clearEditing(); editingIncome = inc; showAdd = true }) {
@@ -153,7 +157,7 @@ fun RecordsScreen(
                         }
                     }
                     2 -> if (budgets.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No budgets yet", "Set monthly limits and track remaining balance automatically.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.records_empty_budgets_title), stringResource(R.string.records_empty_budgets_body)) }
                     } else items(budgets, key = { it.id }) { b ->
                         val spentForBudget = expenses.filter {
                             it.date.startsWith(b.monthKey) && (b.category.isNullOrBlank() || it.category.equals(b.category, true))
@@ -165,11 +169,15 @@ fun RecordsScreen(
                                     Column(Modifier.weight(1f)) {
                                         Text("${b.title} (${b.monthKey})", style = MaterialTheme.typography.titleMedium)
                                         Text(
-                                            "Spent ${FaylumiLogic.formatMoneyMinor(spentForBudget, b.currencyCode)} of ${FaylumiLogic.formatMoneyMinor(b.limitMinor, b.currencyCode)}",
+                                            stringResource(
+                                                R.string.records_spent_of,
+                                                FaylumiLogic.formatMoneyMinor(spentForBudget, b.currencyCode),
+                                                FaylumiLogic.formatMoneyMinor(b.limitMinor, b.currencyCode)
+                                            ),
                                             style = MaterialTheme.typography.bodySmall
                                         )
                                         Text(
-                                            "Remaining: ${FaylumiLogic.formatMoneyMinor(remaining, b.currencyCode)}",
+                                            stringResource(R.string.records_remaining, FaylumiLogic.formatMoneyMinor(remaining, b.currencyCode)),
                                             color = if (remaining < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                                             style = MaterialTheme.typography.labelLarge
                                         )
@@ -190,7 +198,7 @@ fun RecordsScreen(
                         }
                     }
                     3 -> if (goals.isEmpty()) item {
-                        FaylumiPageContainer { FaylumiEmptyState("No savings goals", "Set simple targets and track progress locally.") }
+                        FaylumiPageContainer { FaylumiEmptyState(stringResource(R.string.records_empty_goals_title), stringResource(R.string.records_empty_goals_body)) }
                     } else items(goals, key = { it.id }) { g ->
                         FaylumiPageContainer {
                             FaylumiCard {
@@ -233,6 +241,7 @@ fun RecordsScreen(
     }
 
     if (showAdd) {
+        val errValidAmt = stringResource(R.string.err_valid_title_amount)
         val isEditing = (tab == 0 && editingExpense != null) ||
             (tab == 1 && editingIncome != null) ||
             (tab == 2 && editingBudget != null) ||
@@ -285,21 +294,21 @@ fun RecordsScreen(
         }
         var err by remember { mutableStateOf<String?>(null) }
 
-        val addTitles = listOf("Add expense", "Add income", "Add monthly budget", "Add savings goal")
-        val editTitles = listOf("Edit expense", "Edit income", "Edit monthly budget", "Edit savings goal")
+        val addTitleRes = listOf(R.string.records_dlg_add_expense, R.string.records_dlg_add_income, R.string.records_dlg_add_budget, R.string.records_dlg_add_goal)
+        val editTitleRes = listOf(R.string.records_dlg_edit_expense, R.string.records_dlg_edit_income, R.string.records_dlg_edit_budget, R.string.records_dlg_edit_goal)
 
         AlertDialog(
             onDismissRequest = { showAdd = false; clearEditing() },
-            title = { Text((if (isEditing) editTitles else addTitles)[tab]) },
+            title = { Text(stringResource((if (isEditing) editTitleRes else addTitleRes)[tab])) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text("Description / Title *") }, singleLine = true)
-                    OutlinedTextField(value = amount, onValueChange = { amount = it; err = null }, label = { Text(if (tab == 3) "Target amount *" else "Amount * (e.g. 250.50)") }, singleLine = true)
+                    OutlinedTextField(value = title, onValueChange = { title = it; err = null }, label = { Text(stringResource(R.string.records_desc_title_req)) }, singleLine = true)
+                    OutlinedTextField(value = amount, onValueChange = { amount = it; err = null }, label = { Text(stringResource(if (tab == 3) R.string.records_target_amount_req else R.string.records_amount_req)) }, singleLine = true)
                     if (tab == 3) {
-                        OutlinedTextField(value = currentSaved, onValueChange = { currentSaved = it; err = null }, label = { Text("Current saved amount") }, singleLine = true)
+                        OutlinedTextField(value = currentSaved, onValueChange = { currentSaved = it; err = null }, label = { Text(stringResource(R.string.records_current_saved)) }, singleLine = true)
                     } else {
-                        OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text("Category") }, singleLine = true)
-                        OutlinedTextField(value = dateOrMonth, onValueChange = { dateOrMonth = it }, label = { Text(if (tab == 2) "Month (yyyy-MM)" else "Date (yyyy-MM-dd)") }, singleLine = true)
+                        OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text(stringResource(R.string.label_category)) }, singleLine = true)
+                        OutlinedTextField(value = dateOrMonth, onValueChange = { dateOrMonth = it }, label = { Text(stringResource(if (tab == 2) R.string.label_month_format else R.string.label_date_format)) }, singleLine = true)
                     }
                     err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 }
@@ -309,7 +318,7 @@ fun RecordsScreen(
                     val minor = FaylumiLogic.parseMoneyToMinor(amount)
                     val savedMinor = if (tab == 3) FaylumiLogic.parseMoneyToMinor(currentSaved) ?: 0L else 0L
                     if (title.isBlank() || minor == null) {
-                        err = "Enter a valid title and positive amount."
+                        err = errValidAmt
                     } else {
                         val now = System.currentTimeMillis()
                         scope.launch {

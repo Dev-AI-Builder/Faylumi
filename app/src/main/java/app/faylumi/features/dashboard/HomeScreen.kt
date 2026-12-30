@@ -91,7 +91,10 @@ fun HomeScreen(
             GreetingPeriod.EVENING -> R.string.greeting_evening
         }
     }
-    val dateLabel = remember { DateGreeting.formatFullDate(LocalDate.now()) }
+    val activeLocale = remember(prefs.languageTag) {
+        app.faylumi.core.common.LocaleHelper.resolveLocale(prefs.languageTag)
+    }
+    val dateLabel = remember(activeLocale) { DateGreeting.formatFullDate(LocalDate.now(), activeLocale) }
     val todayIso = remember { LocalDate.now().toString() }
 
     val isSimple = prefs.interfaceMode == InterfaceMode.SIMPLE
@@ -299,7 +302,7 @@ fun HomeScreen(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(stringResource(R.string.home_section_today_tasks), style = MaterialTheme.typography.titleMedium)
                                 }
-                                AssistChip(onClick = onOpenOrganize, label = { Text("See all") })
+                                AssistChip(onClick = onOpenOrganize, label = { Text(stringResource(R.string.action_see_all)) })
                             }
                             FaylumiCard {
                                 visibleTasks.forEach { task ->
@@ -348,7 +351,7 @@ fun HomeScreen(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(rem.title, style = MaterialTheme.typography.titleMedium)
                                             Text(
-                                                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                                                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, activeLocale)
                                                     .format(Date(rem.triggerAtEpochMs)),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant

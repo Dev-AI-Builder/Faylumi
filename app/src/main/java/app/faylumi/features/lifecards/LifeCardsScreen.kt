@@ -102,7 +102,7 @@ fun LifeCardsScreen(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Filter Life Cards…") },
+                            placeholder = { Text(stringResource(R.string.lifecards_filter_hint)) },
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -117,13 +117,13 @@ fun LifeCardsScreen(
                                 FilterChip(
                                     selected = selectedCategoryId == null,
                                     onClick = { selectedCategoryId = null },
-                                    label = { Text("All") }
+                                    label = { Text(stringResource(R.string.filter_all)) }
                                 )
                                 categories.forEach { cat ->
                                     FilterChip(
                                         selected = selectedCategoryId == cat.id,
                                         onClick = { selectedCategoryId = if (selectedCategoryId == cat.id) null else cat.id },
-                                        label = { Text(cat.name) }
+                                        label = { Text(app.faylumi.core.common.LocalizedLabels.category(cat.name)) }
                                     )
                                 }
                             }
@@ -154,7 +154,7 @@ fun LifeCardsScreen(
                                                 if (createdId != null) onOpenCard(createdId)
                                             }
                                         },
-                                        label = { Text(tpl.title) }
+                                        label = { Text(app.faylumi.core.common.LocalizedLabels.templateTitle(tpl.id, tpl.title)) }
                                     )
                                 }
                             }
@@ -192,11 +192,11 @@ fun LifeCardsScreen(
                                     Text(card.title, style = MaterialTheme.typography.titleMedium, color = textColor)
                                     val catName = card.categoryId?.let { categoryNameMap[it] }
                                     if (!catName.isNullOrBlank()) {
-                                        Text(catName, style = MaterialTheme.typography.labelMedium, color = textColor.copy(alpha = 0.8f))
+                                        Text(app.faylumi.core.common.LocalizedLabels.category(catName), style = MaterialTheme.typography.labelMedium, color = textColor.copy(alpha = 0.8f))
                                     }
                                 }
                                 if (card.isFavorite) {
-                                    Icon(Icons.Rounded.Favorite, contentDescription = "Favorite", tint = textColor)
+                                    Icon(Icons.Rounded.Favorite, contentDescription = stringResource(R.string.action_favorite), tint = textColor)
                                 }
                             }
                             if (card.description.isNotBlank()) {
@@ -205,7 +205,7 @@ fun LifeCardsScreen(
                             }
                             if (card.isPinned) {
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text("Pinned", style = MaterialTheme.typography.labelMedium, color = textColor.copy(alpha = 0.75f))
+                                Text(stringResource(R.string.label_pinned), style = MaterialTheme.typography.labelMedium, color = textColor.copy(alpha = 0.75f))
                             }
                         }
                     }

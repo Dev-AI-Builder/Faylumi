@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
-private data class CaptureOption(val key: String, val label: String, val iconRes: Int, val color: androidx.compose.ui.graphics.Color)
+private data class CaptureOption(val key: String, val labelRes: Int, val iconRes: Int, val color: androidx.compose.ui.graphics.Color)
 
 @Composable
 fun QuickCaptureScreen(
@@ -61,13 +61,15 @@ fun QuickCaptureScreen(
     val prefsRepo = container.preferencesRepository
 
     val options = listOf(
-        CaptureOption("NOTE", "Note", R.drawable.ic_note, FaylumiPeach),
-        CaptureOption("TASK", "Task", R.drawable.ic_checklist, FaylumiTeal),
-        CaptureOption("CHECKLIST", "List", R.drawable.ic_card, FaylumiYellow),
-        CaptureOption("REMINDER", "Remind", R.drawable.ic_bell, FaylumiLavender),
-        CaptureOption("IDEA", "Idea", R.drawable.ic_lightbulb, FaylumiYellow),
-        CaptureOption("CARD_DRAFT", "Card", R.drawable.ic_grid, FaylumiTeal)
+        CaptureOption("NOTE", R.string.capture_opt_note, R.drawable.ic_note, FaylumiPeach),
+        CaptureOption("TASK", R.string.capture_opt_task, R.drawable.ic_checklist, FaylumiTeal),
+        CaptureOption("CHECKLIST", R.string.capture_opt_list, R.drawable.ic_card, FaylumiYellow),
+        CaptureOption("REMINDER", R.string.capture_opt_remind, R.drawable.ic_bell, FaylumiLavender),
+        CaptureOption("IDEA", R.string.capture_opt_idea, R.drawable.ic_lightbulb, FaylumiYellow),
+        CaptureOption("CARD_DRAFT", R.string.capture_opt_card, R.drawable.ic_grid, FaylumiTeal)
     )
+    val savedMsg = stringResource(R.string.capture_saved)
+    val errTitleReq = stringResource(R.string.err_title_required)
 
     var captureType by remember { mutableStateOf("NOTE") }
     var title by remember { mutableStateOf("") }
@@ -111,7 +113,7 @@ fun QuickCaptureScreen(
                             rowItems.forEach { opt ->
                                 val selected = captureType == opt.key
                                 FaylumiActionTile(
-                                    title = opt.label,
+                                    title = stringResource(opt.labelRes),
                                     iconRes = opt.iconRes,
                                     badgeColor = if (selected) opt.color else MaterialTheme.colorScheme.surfaceVariant,
                                     badgeSize = 42.dp,
@@ -125,14 +127,14 @@ fun QuickCaptureScreen(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it; errorMessage = null },
-                        label = { Text("Title *") },
+                        label = { Text(stringResource(R.string.label_title_required)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = body,
                         onValueChange = { body = it },
-                        label = { Text(if (captureType == "CHECKLIST") "Items (one per line)" else "Details") },
+                        label = { Text(stringResource(if (captureType == "CHECKLIST") R.string.capture_items_lines else R.string.label_details)) },
                         minLines = 4,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -143,7 +145,7 @@ fun QuickCaptureScreen(
                     Button(
                         onClick = {
                             when (val valid = FaylumiLogic.requireNonBlank(title, "Title", 160)) {
-                                is ValidationResult.Invalid -> errorMessage = valid.message
+                                is ValidationResult.Invalid -> errorMessage = if (title.isBlank()) errTitleReq else valid.message
                                 ValidationResult.Valid -> {
                                     scope.launch {
                                         val now = System.currentTimeMillis()
@@ -171,7 +173,7 @@ fun QuickCaptureScreen(
                                         prefsRepo.clearCaptureDraft()
                                         title = ""
                                         body = ""
-                                        statusMessage = "Saved locally."
+                                        statusMessage = savedMsg
                                         onDone()
                                     }
                                 }

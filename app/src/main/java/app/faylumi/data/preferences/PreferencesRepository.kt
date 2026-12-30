@@ -135,6 +135,7 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setLanguageTag(tag: String) {
         val safe = if (tag in setOf("system", "en", "hi")) tag else "system"
+        app.faylumi.core.common.LocaleHelper.saveLanguageTag(context, safe)
         context.faylumiDataStore.edit { it[Keys.LANGUAGE_TAG] = safe }
     }
 

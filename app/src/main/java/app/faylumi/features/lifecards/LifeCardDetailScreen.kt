@@ -112,7 +112,10 @@ fun LifeCardDetailScreen(
         val currentCard = card
         if (currentCard == null) {
             FaylumiPageContainer {
-                FaylumiEmptyState(title = "Card not found", body = "It may have been deleted.")
+                FaylumiEmptyState(
+                    title = stringResource(R.string.lifecards_not_found_title),
+                    body = stringResource(R.string.lifecards_not_found_body)
+                )
             }
             return@Column
         }
@@ -132,7 +135,7 @@ fun LifeCardDetailScreen(
                     FaylumiCard(containerColor = parseHexColor(currentCard.coverColorHex)) {
                         Text(currentCard.title, style = MaterialTheme.typography.headlineMedium, color = textColor)
                         if (!catName.isNullOrBlank()) {
-                            Text(catName, style = MaterialTheme.typography.labelMedium, color = textColor.copy(alpha = 0.85f))
+                            Text(app.faylumi.core.common.LocalizedLabels.category(catName), style = MaterialTheme.typography.labelMedium, color = textColor.copy(alpha = 0.85f))
                         }
                         if (currentCard.description.isNotBlank()) {
                             Spacer(modifier = Modifier.height(6.dp))
@@ -140,7 +143,7 @@ fun LifeCardDetailScreen(
                         }
                         currentCard.eventDate?.takeIf { it.isNotBlank() }?.let {
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("Date: $it", style = MaterialTheme.typography.bodySmall, color = textColor.copy(alpha = 0.85f))
+                            Text(stringResource(R.string.label_date_prefix, it), style = MaterialTheme.typography.bodySmall, color = textColor.copy(alpha = 0.85f))
                         }
                     }
 
@@ -150,7 +153,7 @@ fun LifeCardDetailScreen(
                     ) {
                         AssistChip(
                             onClick = { scope.launch { repo.toggleCardPinned(currentCard) } },
-                            label = { Text(if (currentCard.isPinned) "Unpin" else stringResource(R.string.action_pin)) }
+                            label = { Text(stringResource(if (currentCard.isPinned) R.string.action_unpin else R.string.action_pin)) }
                         )
                         AssistChip(
                             onClick = {
@@ -189,7 +192,7 @@ fun LifeCardDetailScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Checklist", style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.label_checklist), style = MaterialTheme.typography.titleMedium)
                                 Text(
                                     "$doneCount / ${checklist.size}",
                                     style = MaterialTheme.typography.labelLarge,
@@ -246,7 +249,7 @@ fun LifeCardDetailScreen(
 
                     if (currentCard.notes.isNotBlank()) {
                         FaylumiCard {
-                            Text("Notes", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.label_notes), style = MaterialTheme.typography.titleMedium)
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(currentCard.notes, style = MaterialTheme.typography.bodyMedium)
                         }
@@ -275,11 +278,11 @@ fun LifeCardDetailScreen(
     sharePreviewJson?.let { jsonPreview ->
         AlertDialog(
             onDismissRequest = { sharePreviewJson = null },
-            title = { Text("Share Preview (No private records included)") },
+            title = { Text(stringResource(R.string.lifecards_share_preview_title)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(
-                        "Only this Life Card, its sections, and checklist are included. Personal records and safety data are excluded.",
+                        stringResource(R.string.lifecards_share_preview_body),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -291,7 +294,7 @@ fun LifeCardDetailScreen(
                     clipboard.setText(AnnotatedString(jsonPreview))
                     sharePreviewJson = null
                 }) {
-                    Text("Copy JSON")
+                    Text(stringResource(R.string.action_copy_json))
                 }
             },
             dismissButton = {
