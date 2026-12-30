@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">फ़ायलुमी</string>
+    <string name="app_title">फ़ायलुमी: ऑफ़लाइन लाइफ़ टूलकिट</string>
+    <string name="app_tagline">रोज़मर्रा की ज़िंदगी के लिए थोड़ी मदद।</string>
+
+    <!-- Navigation destinations -->
+    <string name="nav_home">होम</string>
+    <string name="nav_life_cards">लाइफ़ कार्ड्स</string>
+    <string name="nav_organize">व्यवस्थित</string>
+    <string name="nav_library">लाइब्रेरी</string>
+    <string name="nav_more">अधिक</string>
+
+    <!-- Greetings -->
+    <string name="greeting_morning">सुप्रभात</string>
+    <string name="greeting_afternoon">नमस्कार</string>
+    <string name="greeting_evening">शुभ संध्या</string>
+
+    <!-- Common actions & accessibility -->
+    <string name="action_search">खोजें</string>
+    <string name="action_settings">सेटिंग्स</string>
+    <string name="action_back">वापस</string>
+    <string name="action_retry">फिर से कोशिश करें</string>
+    <string name="loading_default">लोड हो रहा है…</string>
+    <string name="error_generic_title">कुछ गलत हो गया</string>
+    <string name="error_generic_message">कृपया थोड़ी देर बाद फिर प्रयास करें।</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_empty_title">आपका दिन यहाँ से शुरू होता है।</string>
+    <string name="home_empty_body">अपना पहला लाइफ़ कार्ड बनाएँ या कोई रिमाइंडर जोड़ें।</string>
+    <string name="home_section_quick_capture">त्वरित नोट</string>
+    <string name="home_section_pinned_cards">पिन किए गए लाइफ़ कार्ड्स</string>
+    <string name="home_section_today_tasks">आज के कार्य</string>
+    <string name="home_section_upcoming_reminders">आने वाले रिमाइंडर</string>
+    <string name="home_offline_badge">ऑफ़लाइन-फ़र्स्ट • इस डिवाइस पर सहेजा गया</string>
+    <string name="home_foundation_note">स्थानीय डेटाबेस और लाइफ़ कार्ड एडिटर चरण 2–3 में जोड़े जाएँगे।</string>
+
+    <!-- Shell screens -->
+    <string name="lifecards_empty_title">अभी कोई लाइफ़ कार्ड नहीं है</string>
+    <string name="lifecards_empty_body">चरण 2–3 में स्थानीय संग्रहण जुड़ने के बाद आपके गाइड, रूटीन और चेकलिस्ट यहाँ दिखाई देंगे।</string>
+
+    <string name="organize_empty_title">अभी कुछ निर्धारित नहीं है</string>
+    <string name="organize_empty_body">कार्य, रिमाइंडर, रूटीन और ऑफ़लाइन कैलेंडर यहाँ दिखाई देंगे।</string>
+
+    <string name="library_empty_title">आपकी लाइब्रेरी खाली है</string>
+    <string name="library_empty_body">सहेजे गए नोट्स, विचार, बुकमार्क और खोज यहाँ उपलब्ध होंगे।</string>
+
+    <string name="more_section_app">ऐप</string>
+    <string name="more_about_title">फ़ायलुमी के बारे में</string>
+    <string name="more_about_subtitle">संस्करण %1$s • MIT लाइसेंस</string>
+    <string name="more_privacy_title">गोपनीयता और ऑफ़लाइन वादा</string>
+    <string name="more_privacy_subtitle">कोई इंटरनेट अनुमति नहीं, कोई विज्ञापन नहीं, कोई स्वचालित अपलोड नहीं।</string>
+    <string name="more_appearance_title">रूप-रंग</string>
+    <string name="more_appearance_subtitle">आपके सिस्टम थीम (लाइट या डार्क) का पालन करता है।</string>
+
+    <!-- Settings / Appearance preview in Phase 1 -->
+    <string name="theme_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="theme_light">लाइट</string>
+    <string name="theme_dark">डार्क</string>
+</resources>
