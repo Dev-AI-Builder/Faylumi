@@ -61,7 +61,9 @@ object FaylumiLogic {
     fun matchesKeywordQuery(query: String, vararg fields: String): Boolean {
         val normalizedQuery = query.trim().lowercase(Locale.ROOT)
         if (normalizedQuery.isEmpty()) return true
-        val tokens = normalizedQuery.split(Regex("\\s+")).filter { it.length >= 2 || normalizedQuery.length == 1 }
+        val tokens = normalizedQuery
+            .split(Regex("[^\\p{L}\\p{M}\\p{N}]+"))
+            .filter { it.length >= 2 || (normalizedQuery.length == 1 && it.isNotEmpty()) }
         if (tokens.isEmpty()) return true
         val haystack = fields.joinToString(" ").lowercase(Locale.ROOT)
         // Ignore common conversational question prefixes for "What was that?" queries.
